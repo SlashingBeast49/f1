@@ -60,8 +60,8 @@ select {
   position: sticky;
   top: 0;
   z-index: 50;
-  height: 70px;
-  padding: 0 clamp(18px, 5vw, 72px);
+  min-height: 70px;
+  padding: 10px clamp(18px, 5vw, 72px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -80,6 +80,7 @@ select {
   font-style: italic;
   font-size: 19px;
   letter-spacing: 0.04em;
+  flex-shrink: 0;
 }
 
 .brand-mark {
@@ -95,7 +96,9 @@ select {
 .header-actions {
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 20px;
+  flex-wrap: wrap;
 }
 
 .nav-link {

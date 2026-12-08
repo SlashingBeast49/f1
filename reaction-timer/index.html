@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <title>F1 DUEL — Lights Out Reaction Test</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/reaction.css">
+  <script src="js/reaction.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="Back to F1 Duel Suite Hub">
+      <span class="brand-mark">F1</span>
+      <span>REACTION TEST</span>
+    </a>
+    <nav class="header-actions" aria-label="Navigation">
+      <a class="nav-link" href="../index.html">Hub <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="../f1-duel/index.html">F1 Duel <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="../poster/index.html">Poster Studio <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="../guess-lap-time/index.html">Las Vegas Game <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main class="reaction-shell">
+    <section class="reaction-top">
+      <div>
+        <p class="eyebrow"><span class="live-dot"></span> REACTION TEST // 01</p>
+        <h1>FEEL THE <span>LIGHTS OUT.</span></h1>
+        <p class="reaction-subtitle">
+          Five starting lights, randomized release delay, and 3-lap reflex telemetry. Click the trigger or press Space the instant lights go out.
+        </p>
+      </div>
+
+      <div class="score-strip" aria-label="Session stats">
+        <div class="score-pill">
+          <small>PERSONAL BEST</small>
+          <strong id="best">---</strong>
+        </div>
+        <div class="score-pill">
+          <small>CURRENT LAP</small>
+          <strong id="lap">0 / 3</strong>
+        </div>
+      </div>
+    </section>
+
+    <div class="reaction-layout">
+      <section class="panel gantry-panel" aria-label="FIA starting lights gantry">
+        <div class="card-stripe"></div>
+        <div class="panel-bar">
+          <div class="panel-badges">
+            <span class="tag">START SEQUENCE</span>
+            <span class="tag tag-accent">3-LAP SESSION</span>
+            <span class="tag">KEY [SPACE] / CLICK</span>
+          </div>
+          <span class="section-kicker" id="state-kicker">READY ON GRID</span>
+        </div>
+
+        <div class="gantry-stage">
+          <div class="gantry-housing" aria-label="Five starting lights">
+            <div class="lights">
+              <div class="light"></div>
+              <div class="light"></div>
+              <div class="light"></div>
+              <div class="light"></div>
+              <div class="light"></div>
+            </div>
+          </div>
+          <p class="gantry-caption">FORMULA STYLE · REACTION SYSTEM</p>
+        </div>
+
+        <div class="action-bar">
+          <div class="status-banner" id="instruction" aria-live="polite">
+            PRESS <strong>START RACE</strong> OR <strong>SPACE</strong> TO BEGIN
+          </div>
+          <button class="btn btn-primary start-btn" id="startBtn" type="button">
+            START RACE
+          </button>
+        </div>
+      </section>
+
+      <aside class="panel telemetry-panel" aria-label="Reaction telemetry readout">
+        <div class="card-stripe"></div>
+        <div class="telemetry-body">
+          <div class="section-kicker" id="resultLabel">AVERAGE REACTION TIME</div>
+
+          <div class="time-card">
+            <div class="time" id="time">00<span>.</span>000</div>
+          </div>
+
+          <div class="section-kicker">LAP TELEMETRY SPLITS</div>
+          <div class="lap-results" id="lapResults">
+            <div class="lap-card" id="lap-card-1">
+              <div class="lap-label">LAP 01</div>
+              <div class="lap-time" id="lap1">---</div>
+            </div>
+            <div class="lap-card" id="lap-card-2">
+              <div class="lap-label">LAP 02</div>
+              <div class="lap-time" id="lap2">---</div>
+            </div>
+            <div class="lap-card" id="lap-card-3">
+              <div class="lap-label">LAP 03</div>
+              <div class="lap-time" id="lap3">---</div>
+            </div>
+          </div>
+
+          <div class="protocol-note">
+            <span>PROTOCOL</span>
+            <strong>LIGHTS ON · FOCUS · REACT ON GREEN</strong>
+          </div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>F1 DUEL SUITE <span class="muted">/ LIGHTS ON. FOCUS. REACT.</span></span>
+    <span>UNOFFICIAL FAN PROJECT · NOT AFFILIATED WITH FORMULA 1</span>
+  </footer>
+</body>
+</html>
