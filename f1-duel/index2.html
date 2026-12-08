@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808"><title>F1 DUEL — Live Race</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/race.css">
+  <script src="js/theme.js" defer></script><script src="js/database.js" defer></script><script src="js/race.js" defer></script>
+</head>
+<body class="race-page">
+  <header class="site-header">
+    <a class="brand" href="index.html"><span class="brand-mark">F1</span><span>DUEL</span></a>
+    <div class="race-header-center"><span class="status-pill"><i></i> <span id="race-status">RACE LIVE</span></span></div>
+    <nav class="header-actions"><a class="nav-link" href="../index.html">Hub <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <main class="race-shell">
+    <section class="driver-strip panel">
+      <div class="driver">
+        <span class="driver-tag">P1</span>
+        <div><small>DRIVER ONE · KEY [F]</small><strong id="driver-one">—</strong></div>
+      </div>
+      <div class="versus">VS</div>
+      <div class="driver driver-right">
+        <span class="driver-tag driver-tag-p2">P2</span>
+        <div><small>DRIVER TWO · KEY [J]</small><strong id="driver-two">—</strong></div>
+      </div>
+    </section>
+
+    <section class="timer-panel panel">
+      <div class="card-stripe"></div>
+      <div class="telemetry-top">
+        <span class="telemetry-label">SESSION ELAPSED TIME <span class="live-dot"></span></span>
+        <span class="lap-indicator" id="lap-count">P1 0/2 · P2 0/2</span>
+      </div>
+      <div class="timer" id="timer" role="timer" aria-live="off">00:00.000</div>
+      <div class="timer-caption">ELAPSED RACE TIME</div>
+
+      <div class="lap-progress-grid">
+        <div class="driver-progress">
+          <div class="driver-progress-meta"><span id="p1-progress-name">P1</span><span id="p1-progress-count">0 / 2</span></div>
+          <div class="lap-progress"><span id="p1-progress-fill"></span></div>
+        </div>
+        <div class="driver-progress">
+          <div class="driver-progress-meta"><span id="p2-progress-name">P2</span><span id="p2-progress-count">0 / 2</span></div>
+          <div class="lap-progress"><span class="p2-fill" id="p2-progress-fill"></span></div>
+        </div>
+      </div>
+
+      <div class="lap-count"><span id="timing-state">TIMING ACTIVE</span><span id="session-laps">2-LAP SESSION</span></div>
+
+      <div class="telemetry-controls" id="telemetry-controls">
+        <button class="btn btn-primary record-button" id="record-p1" type="button">
+          <span class="record-icon">●</span>
+          <span class="record-label" id="record-p1-label">P1 LAP</span>
+          <span class="button-hint">F</span>
+        </button>
+        <button class="btn btn-secondary record-button record-p2" id="record-p2" type="button">
+          <span class="record-icon">●</span>
+          <span class="record-label" id="record-p2-label">P2 LAP</span>
+          <span class="button-hint">J</span>
+        </button>
+      </div>
+
+      <section class="finish-panel" id="finish-panel" hidden>
+        <div class="finish-header">
+          <span class="finish-flag">🏁</span>
+          <div>
+            <p class="eyebrow">CHEQUERED FLAG</p>
+            <h2>RACE FINISHED</h2>
+          </div>
+          <p class="finish-total">RACE CLOCK <strong id="finish-total">00:00.000</strong></p>
+        </div>
+        <div class="finish-splits" id="finish-splits"></div>
+        <p class="form-error" id="result-error" role="alert"></p>
+        <button class="btn btn-primary finish-race-btn" id="declare-results" type="button">FINISH RACE &amp; SAVE <span>→</span></button>
+      </section>
+    </section>
+
+    <section class="lap-section panel">
+      <div class="card-stripe"></div>
+      <div class="section-heading">
+        <div><div class="section-kicker">SECTOR DATA / 02</div><h2>Lap telemetry</h2></div>
+        <span class="table-note">KEYS: [F] FOR P1 · [J] FOR P2</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>LAP</th>
+              <th id="th-p1-split">P1 LAP</th>
+              <th id="th-p1-total">P1 TOTAL</th>
+              <th id="th-p2-split">P2 LAP</th>
+              <th id="th-p2-total">P2 TOTAL</th>
+            </tr>
+          </thead>
+          <tbody id="lap-table"><tr class="empty-row"><td colspan="5">Waiting for the first lap… Press F for P1 or J for P2.</td></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="race-footnote">Press F for Player 1 and J for Player 2 at each lap. Timed locally on this device.</p>
+  </main>
+</body>
+</html>

@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#080808"><title>F1 DUEL — Championship</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/leaderboard.css">
+<script src="js/theme.js" defer></script><script src="js/database.js" defer></script><script src="js/leaderboard.js" defer></script></head>
+<body class="leaderboard-page">
+<header class="site-header"><a class="brand" href="index.html"><span class="brand-mark">F1</span><span>DUEL</span></a><nav class="header-actions"><a class="nav-link" href="../index.html">Hub <span aria-hidden="true">↗</span></a><a class="nav-link" href="index.html">New race <span aria-hidden="true">↗</span></a></nav></header>
+<main class="leaderboard-shell">
+<section class="page-intro"><div><p class="eyebrow"><span class="live-dot"></span> THE PADDOCK</p><h1>CHAMPIONSHIP<span class="red-period">.</span></h1><p>Every duel counts. Every millisecond matters.</p></div><a class="btn btn-primary new-race-link" href="index.html">＋ NEW RACE</a></section>
+<section class="kpi-grid" aria-label="Championship summary">
+<article class="kpi-card panel"><span>RACES COMPLETED</span><strong id="kpi-races">0</strong><small>IN THE DATABASE</small></article>
+<article class="kpi-card panel"><span>WINS LEADER</span><strong class="kpi-name" id="kpi-leader">—</strong><small id="kpi-wins">NO WINS YET</small></article>
+<article class="kpi-card panel"><span>FASTEST LAP</span><strong id="kpi-fastest">—</strong><small id="kpi-fastest-player">NO LAP DATA</small></article>
+<article class="kpi-card panel"><span>AVERAGE LAP</span><strong id="kpi-average">—</strong><small>ACROSS ALL RECORDED LAPS</small></article>
+</section>
+<section class="board-section panel"><div class="section-heading"><div><div class="section-kicker">01 / DRIVER STANDINGS</div><h2>Championship table</h2></div><div class="board-controls"><input id="player-search" type="search" placeholder="Search drivers…" aria-label="Search players"><select id="sort-select" aria-label="Sort standings"><option value="wins">Most wins</option><option value="fastest">Fastest lap</option><option value="average">Average lap</option></select></div></div>
+<div class="table-wrap"><table><thead><tr><th>POS</th><th>DRIVER</th><th>WINS</th><th>RACES</th><th>BEST LAP</th><th>AVERAGE LAP</th></tr></thead><tbody id="standings-body"><tr><td colspan="6" class="empty-cell">Loading standings…</td></tr></tbody></table></div><p class="table-footnote" id="standings-count">0 DRIVERS CLASSIFIED</p></section>
+<section class="history-section panel"><div class="section-heading"><div><div class="section-kicker">02 / THE ARCHIVE</div><h2>Race history</h2></div><span class="history-count" id="history-count">0 RACES</span></div><div id="race-history" class="history-list"><p class="empty-cell">No races recorded yet. Start the first duel.</p></div></section>
+<section class="data-tools panel"><div><div class="section-kicker">03 / DATA CONTROL</div><h2>Manage your championship</h2><p>Export a backup or import a previous F1 DUEL archive.</p></div><div class="tool-buttons"><button class="btn btn-secondary" id="export-json" type="button">↓ EXPORT JSON</button><label class="btn btn-secondary import-label" for="import-json">↑ IMPORT JSON<input id="import-json" type="file" accept=".json,application/json" hidden></label></div><p class="tool-message" id="tool-message" role="status"></p></section>
+</main><footer class="site-footer"><span>F1 DUEL <span class="muted">/ THE NUMBERS NEVER LIE</span></span><span>DATA STORED LOCALLY IN THIS BROWSER</span></footer>
+</body></html>

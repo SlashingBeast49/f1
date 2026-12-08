@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <title>F1 DUEL — Las Vegas Lap Time Predictor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/game.css">
+  <script src="js/game.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="Back to F1 Duel Suite Hub">
+      <span class="brand-mark">F1</span>
+      <span>LAS VEGAS GP</span>
+    </a>
+    <nav class="header-actions" aria-label="Navigation">
+      <a class="nav-link" href="../index.html">Hub <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="../f1-duel/index.html">F1 Duel <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="../poster/index.html">Poster Studio <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main class="game-shell">
+    <section class="game-top">
+      <div>
+        <p class="eyebrow"><span class="live-dot"></span> 2D TELEMETRY PREDICTION GAME</p>
+        <h1>LAS VEGAS <span>LAP TIME</span></h1>
+        <p class="game-subtitle">
+          Watch the F1 car attack the 6.201 km Las Vegas Strip Circuit in 2D. Read the telemetry and predict the exact flying lap time.
+        </p>
+      </div>
+
+      <div class="score-strip" aria-label="Session stats">
+        <div class="score-pill">
+          <small>BEST DELTA</small>
+          <strong id="stat-best-delta">—</strong>
+        </div>
+        <div class="score-pill">
+          <small>TOTAL SCORE</small>
+          <strong id="stat-score">0</strong>
+        </div>
+        <div class="score-pill">
+          <small>ROUNDS</small>
+          <strong id="stat-rounds">0</strong>
+        </div>
+      </div>
+    </section>
+
+    <div class="game-layout">
+      <section class="panel" aria-label="2D Las Vegas Strip Circuit">
+        <div class="card-stripe"></div>
+        <div class="circuit-bar">
+          <div class="circuit-badges">
+            <span class="tag">LAS VEGAS STRIP · 6.201 KM</span>
+            <span class="tag tire-soft" id="compound-badge">SOFT C5</span>
+            <span class="tag" id="drs-badge">DRS CLOSED</span>
+          </div>
+          <span class="section-kicker" id="track-status">READY ON GRID</span>
+        </div>
+
+        <div class="canvas-wrap">
+          <canvas id="circuit-canvas" width="960" height="600" aria-label="2D animated F1 car driving around the Las Vegas Strip Circuit"></canvas>
+        </div>
+
+        <div class="canvas-hud">
+          <div class="hud-box">
+            <small>LIVE CLOCK</small>
+            <strong id="hud-clock">00:00.000</strong>
+          </div>
+          <div class="hud-box">
+            <small>SPEED / GEAR</small>
+            <strong id="hud-speed">0 KM/H · N</strong>
+          </div>
+          <div class="hud-box">
+            <small>SECTOR</small>
+            <strong id="hud-sector">GRID</strong>
+          </div>
+          <div class="hud-box">
+            <small>LAP PROGRESS</small>
+            <strong id="hud-progress">0.0%</strong>
+          </div>
+        </div>
+      </section>
+
+      <aside class="panel" aria-label="Prediction controls">
+        <div class="card-stripe"></div>
+        <div class="controls-body">
+          <div>
+            <div class="section-kicker">01 / SESSION SETUP</div>
+          </div>
+
+          <div class="mode-row">
+            <div class="field-group">
+              <label for="compound-select">TIRE COMPOUND <span>PACE</span></label>
+              <select id="compound-select">
+                <option value="random">Random FIA Allocation</option>
+                <option value="soft">Soft C5 (Qualifying Pace)</option>
+                <option value="medium">Medium C4 (Balanced Pace)</option>
+                <option value="hard">Hard C3 (Heavy Fuel Pace)</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="pace-select">SIMULATION SPEED <span>TIME SCALE</span></label>
+              <select id="pace-select">
+                <option value="2">2.0× Telemetry Sim (Fast)</option>
+                <option value="1">1.0× Real-Time Lap</option>
+                <option value="3">3.0× Quick Lap</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="sector-strip" aria-label="Sector splits">
+            <div class="sector-box" id="sec-box-1">
+              <small>SECTOR 1</small>
+              <strong id="sec-1-val">—</strong>
+            </div>
+            <div class="sector-box" id="sec-box-2">
+              <small>SECTOR 2</small>
+              <strong id="sec-2-val">—</strong>
+            </div>
+            <div class="sector-box" id="sec-box-3">
+              <small>SECTOR 3</small>
+              <strong id="sec-3-val">—</strong>
+            </div>
+          </div>
+
+          <div class="guess-card">
+            <div class="section-kicker">02 / YOUR LAP TIME PREDICTION</div>
+            <div class="guess-display" id="guess-display">01:35.000</div>
+            <input class="guess-slider" id="guess-slider" type="range" min="88000" max="105000" step="10" value="95000" aria-label="Predicted lap time slider">
+
+            <div class="nudge-row" aria-label="Adjust guess">
+              <button class="nudge-btn" type="button" data-delta="-1000">-1.0s</button>
+              <button class="nudge-btn" type="button" data-delta="-250">-0.25s</button>
+              <button class="nudge-btn" type="button" data-delta="-50">-0.05s</button>
+              <button class="nudge-btn" type="button" data-delta="50">+0.05s</button>
+              <button class="nudge-btn" type="button" data-delta="250">+0.25s</button>
+              <button class="nudge-btn" type="button" data-delta="1000">+1.0s</button>
+            </div>
+
+            <div class="manual-inputs">
+              <div>
+                <label for="input-min">MIN</label>
+                <input id="input-min" type="number" min="1" max="2" value="1">
+              </div>
+              <div>
+                <label for="input-sec">SEC</label>
+                <input id="input-sec" type="number" min="0" max="59" value="35">
+              </div>
+              <div>
+                <label for="input-ms">MS</label>
+                <input id="input-ms" type="number" min="0" max="999" step="10" value="0">
+              </div>
+            </div>
+          </div>
+
+          <div class="status-banner" id="status-banner">
+            Press START FLYING LAP. Sector 1 clock is visible; Sectors 2 &amp; 3 encrypt so you judge from 2D car speed!
+          </div>
+
+          <div class="action-stack">
+            <button class="btn btn-primary" id="start-lap-btn" type="button">START FLYING LAP <span aria-hidden="true">→</span></button>
+            <button class="btn btn-secondary" id="lock-guess-btn" type="button" disabled>LOCK PREDICTION (+150 LIVE BONUS)</button>
+          </div>
+
+          <section class="result-card" id="result-card" hidden aria-live="polite">
+            <div class="result-head">
+              <div>
+                <div class="section-kicker">OFFICIAL FIA TIMING</div>
+                <strong id="result-summary">Lap complete</strong>
+              </div>
+              <span class="grade-badge" id="result-grade">POLE</span>
+            </div>
+            <div class="result-grid">
+              <div class="result-stat">
+                <small>ACTUAL LAP TIME</small>
+                <strong id="res-actual">00:00.000</strong>
+              </div>
+              <div class="result-stat">
+                <small>YOUR PREDICTION</small>
+                <strong id="res-guess">00:00.000</strong>
+              </div>
+              <div class="result-stat">
+                <small>DELTA</small>
+                <strong id="res-delta">±0.000 s</strong>
+              </div>
+              <div class="result-stat">
+                <small>POINTS EARNED</small>
+                <strong id="res-points">+0 PTS</strong>
+              </div>
+            </div>
+          </section>
+        </div>
+      </aside>
+    </div>
+
+    <section class="panel history-panel" aria-label="Recent lap predictions">
+      <div class="history-head">
+        <div>
+          <div class="section-kicker">03 / TELEMETRY LOG</div>
+          <h2>Recent Las Vegas Predictions</h2>
+        </div>
+        <button class="btn btn-secondary" id="clear-history-btn" type="button" style="min-height:38px;font-size:11px">CLEAR LOG</button>
+      </div>
+      <div class="history-table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>COMPOUND</th>
+              <th>ACTUAL LAP</th>
+              <th>YOUR GUESS</th>
+              <th>DELTA</th>
+              <th>GRADE</th>
+              <th>SCORE</th>
+            </tr>
+          </thead>
+          <tbody id="history-body">
+            <tr><td colspan="7" class="empty-cell">Complete a flying lap around Las Vegas to record your first prediction.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>F1 DUEL SUITE <span class="muted">/ LAS VEGAS 2D TELEMETRY</span></span>
+    <span>UNOFFICIAL FAN PROJECT · LAS VEGAS STRIP CIRCUIT SIMULATION</span>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,230 @@
+(() => {
+  const timer = document.getElementById("timer");
+  if (!timer) return;
+  const $ = id => document.getElementById(id);
+
+  let active;
+  try { active = JSON.parse(sessionStorage.getItem("f1-duel-active") || "null"); } catch (_) {}
+
+  if (!active || !active.startEpochMs) {
+    $("race-status").textContent = "NO ACTIVE RACE";
+    $("timing-state").textContent = "SET UP A RACE FIRST";
+    $("record-p1").disabled = true;
+    $("record-p2").disabled = true;
+    timer.textContent = "00:00.000";
+    return;
+  }
+
+  const totalLaps = Math.max(1, Number(active.totalLaps) || 2);
+  let p1Laps = Array.isArray(active.p1Laps) ? active.p1Laps : [];
+  let p2Laps = Array.isArray(active.p2Laps) ? active.p2Laps : [];
+  let frame = 0;
+  let finished = false;
+  let lastClickP1 = 0;
+  let lastClickP2 = 0;
+  let p1Total = 0;
+  let p2Total = 0;
+  let finalElapsed = 0;
+
+  $("driver-one").textContent = active.player1;
+  $("driver-two").textContent = active.player2;
+  $("p1-progress-name").textContent = active.player1;
+  $("p2-progress-name").textContent = active.player2;
+  $("record-p1-label").textContent = active.player1;
+  $("record-p2-label").textContent = active.player2;
+  $("session-laps").textContent = `${totalLaps}-LAP SESSION`;
+  $("th-p1-split").textContent = `${active.player1} LAP`;
+  $("th-p1-total").textContent = `${active.player1} TOTAL`;
+  $("th-p2-split").textContent = `${active.player2} LAP`;
+  $("th-p2-total").textContent = `${active.player2} TOTAL`;
+
+  const elapsedNow = () => Math.max(0, performance.timeOrigin + performance.now() - active.startEpochMs);
+
+  const format = ms => {
+    ms = Math.max(0, ms);
+    const minutes = Math.floor(ms / 60000);
+    const seconds = Math.floor(ms / 1000) % 60;
+    const millis = Math.floor(ms % 1000);
+    return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}.${String(millis).padStart(3, "0")}`;
+  };
+
+  function updateButtonStates() {
+    const p1Done = p1Laps.length >= totalLaps;
+    const p2Done = p2Laps.length >= totalLaps;
+    $("record-p1").disabled = finished || p1Done;
+    $("record-p2").disabled = finished || p2Done;
+    $("record-p1-label").textContent = p1Done ? `${active.player1} · FINISHED` : active.player1;
+    $("record-p2-label").textContent = p2Done ? `${active.player2} · FINISHED` : active.player2;
+  }
+
+  function renderLaps() {
+    const p1Done = p1Laps.length >= totalLaps;
+    const p2Done = p2Laps.length >= totalLaps;
+    $("lap-count").textContent = `P1 ${p1Laps.length}/${totalLaps} · P2 ${p2Laps.length}/${totalLaps}`;
+    $("p1-progress-count").textContent = p1Done ? `${p1Laps.length} / ${totalLaps} · FINISHED` : `${p1Laps.length} / ${totalLaps}`;
+    $("p2-progress-count").textContent = p2Done ? `${p2Laps.length} / ${totalLaps} · FINISHED` : `${p2Laps.length} / ${totalLaps}`;
+    $("p1-progress-fill").style.width = `${Math.min(100, (p1Laps.length / totalLaps) * 100)}%`;
+    $("p2-progress-fill").style.width = `${Math.min(100, (p2Laps.length / totalLaps) * 100)}%`;
+
+    updateButtonStates();
+
+    const tbody = $("lap-table");
+    tbody.innerHTML = "";
+    const rowCount = Math.max(p1Laps.length, p2Laps.length);
+    if (!rowCount) {
+      tbody.innerHTML = '<tr class="empty-row"><td colspan="5">Waiting for the first lap… Press F for P1 or J for P2.</td></tr>';
+      return;
+    }
+
+    for (let i = 0; i < rowCount; i++) {
+      const row = document.createElement("tr");
+      row.className = "lap-recorded";
+      const numberCell = document.createElement("td");
+      const numberBadge = document.createElement("span");
+      numberBadge.className = "lap-num";
+      numberBadge.textContent = String(i + 1);
+      numberCell.appendChild(numberBadge);
+      row.appendChild(numberCell);
+
+      const p1 = p1Laps[i];
+      const p2 = p2Laps[i];
+      const cells = [
+        p1 ? format(p1.split) : "—",
+        p1 ? format(p1.total) : "—",
+        p2 ? format(p2.split) : "—",
+        p2 ? format(p2.total) : "—"
+      ];
+      cells.forEach(value => {
+        const td = document.createElement("td");
+        td.className = "mono";
+        td.textContent = value;
+        row.appendChild(td);
+      });
+      tbody.appendChild(row);
+    }
+  }
+
+  function tick() {
+    if (finished) return;
+    timer.textContent = format(elapsedNow());
+    frame = requestAnimationFrame(tick);
+  }
+
+  function createSplitSummary(label, totalMs, bestMs, isLeader) {
+    const item = document.createElement("div");
+    item.className = isLeader ? "split-item is-leader" : "split-item";
+    const small = document.createElement("small");
+    small.textContent = isLeader ? `${label} · P1 FINISH` : label;
+    const strong = document.createElement("strong");
+    strong.textContent = format(totalMs);
+    const meta = document.createElement("span");
+    meta.className = "split-best";
+    meta.textContent = `BEST LAP ${format(bestMs)}`;
+    item.append(small, strong, meta);
+    return item;
+  }
+
+  function finish() {
+    finished = true;
+    cancelAnimationFrame(frame);
+    p1Total = p1Laps[p1Laps.length - 1].total;
+    p2Total = p2Laps[p2Laps.length - 1].total;
+    finalElapsed = Math.max(p1Total, p2Total);
+    timer.textContent = format(finalElapsed);
+
+    $("race-status").textContent = "RACE FINISHED";
+    $("timing-state").textContent = "TIMING STOPPED";
+    $("telemetry-controls").hidden = true;
+    $("finish-panel").hidden = false;
+    $("finish-total").textContent = format(finalElapsed);
+
+    const p1Best = Math.min(...p1Laps.map(l => l.split));
+    const p2Best = Math.min(...p2Laps.map(l => l.split));
+    const splits = $("finish-splits");
+    splits.innerHTML = "";
+    splits.append(
+      createSplitSummary(active.player1, p1Total, p1Best, p1Total <= p2Total),
+      createSplitSummary(active.player2, p2Total, p2Best, p2Total < p1Total)
+    );
+    updateButtonStates();
+  }
+
+  function recordPlayerLap(player) {
+    const now = performance.now();
+    const isP1 = player === "p1";
+    const laps = isP1 ? p1Laps : p2Laps;
+    const lastClick = isP1 ? lastClickP1 : lastClickP2;
+    if (finished || laps.length >= totalLaps || now - lastClick < 350) return;
+
+    if (isP1) lastClickP1 = now;
+    else lastClickP2 = now;
+
+    const total = elapsedNow();
+    const previous = laps.length ? laps[laps.length - 1].total : 0;
+    if (total <= previous) return;
+
+    laps.push({ split: total - previous, total });
+    active.p1Laps = p1Laps;
+    active.p2Laps = p2Laps;
+    sessionStorage.setItem("f1-duel-active", JSON.stringify(active));
+    renderLaps();
+
+    if (p1Laps.length >= totalLaps && p2Laps.length >= totalLaps) finish();
+  }
+
+  $("record-p1").addEventListener("click", () => recordPlayerLap("p1"));
+  $("record-p2").addEventListener("click", () => recordPlayerLap("p2"));
+
+  $("declare-results").addEventListener("click", async () => {
+    if (!finished) return;
+    const button = $("declare-results");
+    const first = p1Total <= p2Total ? active.player1 : active.player2;
+    const second = p1Total <= p2Total ? active.player2 : active.player1;
+    const race = {
+      id: `race-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      player1: active.player1,
+      player2: active.player2,
+      lapCount: totalLaps,
+      player1Laps: p1Laps.map(l => l.split),
+      player2Laps: p2Laps.map(l => l.split),
+      player1Total: p1Total,
+      player2Total: p2Total,
+      totalTime: finalElapsed,
+      firstPlace: first,
+      secondPlace: second,
+      timestamp: Date.now(),
+      date: new Date().toISOString()
+    };
+    $("result-error").textContent = "";
+    button.disabled = true;
+    button.textContent = "SAVING…";
+    try {
+      await F1Database.writeRace(race);
+      sessionStorage.removeItem("f1-duel-active");
+      window.location.href = "index3.html";
+    } catch (err) {
+      $("result-error").textContent = `Could not save race: ${err.message}`;
+      button.disabled = false;
+      button.innerHTML = "FINISH RACE &amp; SAVE <span>→</span>";
+    }
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = document.activeElement && document.activeElement.tagName;
+    if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
+
+    const key = e.key ? e.key.toLowerCase() : "";
+    if (e.code === "KeyF" || key === "f") {
+      e.preventDefault();
+      recordPlayerLap("p1");
+    } else if (e.code === "KeyJ" || key === "j") {
+      e.preventDefault();
+      recordPlayerLap("p2");
+    }
+  });
+
+  renderLaps();
+  if (p1Laps.length >= totalLaps && p2Laps.length >= totalLaps) finish();
+  else tick();
+})();

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <title>F1 DUEL SUITE — Interactive Motorsport Hub</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/hub.css">
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="F1 Duel Suite home">
+      <span class="brand-mark">F1</span>
+      <span>DUEL SUITE</span>
+    </a>
+    <nav class="header-actions" aria-label="Primary experiences">
+      <a class="nav-link" href="f1-duel/index.html">F1 Duel <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="poster/index.html">Poster Studio <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="guess-lap-time/index.html">Las Vegas Game <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main class="hub-shell">
+    <section class="hub-hero">
+      <div>
+        <p class="eyebrow"><span class="live-dot"></span> PADDOCK COMMAND CENTER</p>
+        <h1>F1 <span>SUITE</span></h1>
+        <p class="hero-subtitle">RACE · DESIGN · PREDICT</p>
+        <p class="hero-description">
+          Three motorsport experiences unified under one dark telemetry grid.
+          Battle head-to-head on the stopwatch, craft bespoke team &amp; driver posters,
+          or test your racecraft timing on a 2D Las Vegas Strip Circuit.
+        </p>
+      </div>
+
+      <aside class="telemetry-brief" aria-label="Suite overview">
+        <div class="card-stripe"></div>
+        <div class="telemetry-brief-body">
+          <div class="section-kicker">00 / GRID TELEMETRY</div>
+          <div class="brief-grid">
+            <div class="brief-stat">
+              <small>MODULES</small>
+              <strong>03 LIVE</strong>
+            </div>
+            <div class="brief-stat">
+              <small>CIRCUIT</small>
+              <strong>LAS VEGAS</strong>
+            </div>
+            <div class="brief-stat">
+              <small>DISPLAY</small>
+              <strong>DARK SPEC</strong>
+            </div>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="experience-grid" aria-label="Choose an experience">
+      <article class="panel">
+        <div class="card-stripe"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="section-kicker">01 / HEAD-TO-HEAD</span>
+            <span class="mode-pill">2 PLAYERS</span>
+          </div>
+          <h2>F1 DUEL</h2>
+          <p class="card-desc">
+            Five starting lights, millisecond stopwatch splits, and a local championship standings archive powered by IndexedDB.
+          </p>
+          <ul class="feature-list">
+            <li>Custom driver names &amp; race lap count</li>
+            <li>Keyboard split timing via [F] and [J]</li>
+            <li>Championship table &amp; JSON backup</li>
+          </ul>
+          <div class="card-preview">
+            <span>START PROTOCOL</span>
+            <strong>5 LIGHTS · 00:00.000</strong>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="f1-duel/index.html">ENTER F1 DUEL <span aria-hidden="true">→</span></a>
+            <a class="btn btn-secondary" href="f1-duel/index3.html">VIEW CHAMPIONSHIP <span aria-hidden="true">↗</span></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="card-stripe"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="section-kicker">02 / BESPOKE STUDIO</span>
+            <span class="mode-pill">EXPORT PNG</span>
+          </div>
+          <h2>POSTER STUDIO</h2>
+          <p class="card-desc">
+            Design custom Formula 1 art posters with official team logos, driver portraits, F1 car visuals, and dynamic race backgrounds.
+          </p>
+          <ul class="feature-list">
+            <li>Live QR code for instant mobile access</li>
+            <li>Multiple backdrops, layouts &amp; telemetry tags</li>
+            <li>High-resolution PNG poster download</li>
+          </ul>
+          <div class="card-preview">
+            <span>STUDIO FORMAT</span>
+            <strong>3:4 PRINT · QR READY</strong>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="poster/index.html">OPEN POSTER STUDIO <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="card-stripe"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="section-kicker">03 / 2D CIRCUIT GAME</span>
+            <span class="mode-pill">LAS VEGAS</span>
+          </div>
+          <h2>GUESS LAP TIME</h2>
+          <p class="card-desc">
+            Watch an F1 car tear through the 2D Las Vegas Strip Circuit under the night lights and predict its exact flying lap time.
+          </p>
+          <ul class="feature-list">
+            <li>Accurate 2D Las Vegas Strip &amp; Sphere layout</li>
+            <li>Live speed, DRS &amp; sector telemetry cues</li>
+            <li>Precision delta scoring &amp; best accuracy log</li>
+          </ul>
+          <div class="card-preview">
+            <span>TRACK LENGTH</span>
+            <strong>6.201 KM · 17 TURNS</strong>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="guess-lap-time/index.html">PLAY GUESS LAP TIME <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <span>F1 DUEL SUITE <span class="muted">/ BUILT FOR THE BATTLE</span></span>
+    <span>UNOFFICIAL FAN PROJECT · NOT AFFILIATED WITH FORMULA 1</span>
+  </footer>
+</body>
+</html>

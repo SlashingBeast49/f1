@@ -1,0 +1,46 @@
+:root{--red:#dc143c;--black:#080808;--dark:#181818;--white:#fff;--light:#f2f2f2;--bg:#080808;--surface:#181818;--surface-2:#222;--text:#fff;--muted:#929292;--line:#303030;--input:#101010;--shadow:0 24px 70px #0005;color-scheme:dark}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;min-height:100vh;transition:background .25s,color .25s}button,input,select{font:inherit}button,a{-webkit-tap-highlight-color:transparent}a{color:inherit;text-decoration:none}.site-header{height:78px;padding:0 clamp(20px,6vw,90px);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:var(--bg)}.brand{display:inline-flex;align-items:center;gap:9px;font-weight:950;font-size:20px;letter-spacing:-1px}.brand-mark{background:var(--red);color:#fff;padding:7px 9px 6px;font-style:italic;transform:skew(-10deg);letter-spacing:-2px}.header-actions{display:flex;align-items:center;gap:28px}.nav-link{font-size:12px;font-weight:800;letter-spacing:1px;text-transform:uppercase}.nav-link span{color:var(--red)}.theme-toggle{border:1px solid var(--line);background:var(--surface);color:var(--text);border-radius:30px;padding:9px 13px;display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;cursor:pointer}.theme-icon{font-size:15px;color:var(--red)}.setup-shell{width:min(1080px,calc(100% - 40px));margin:0 auto;padding:42px 0 48px;display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}.hero-copy{padding:25px 10px}.eyebrow,.section-kicker{font-size:10px;letter-spacing:2px;font-weight:900;color:var(--muted)}.live-dot{display:inline-block;width:7px;height:7px;background:var(--red);border-radius:50%;margin-right:7px;box-shadow:0 0 12px #dc143c99}.hero-copy h1{font-size:clamp(76px,10vw,128px);letter-spacing:-9px;line-height:.88;margin:22px 0 14px;font-weight:1000}.hero-copy h1 span{color:var(--red)}.hero-subtitle{font-size:14px;letter-spacing:5px;font-weight:900;margin:0}.hero-description{font-size:15px;line-height:1.8;color:var(--muted);margin-top:27px}.panel{background:var(--surface);border:1px solid var(--line);border-radius:4px;box-shadow:var(--shadow)}.setup-card{padding:35px}.setup-card h2,.start-sequence h2{font-size:27px;letter-spacing:-1px;margin:12px 0 27px}.field-label{display:flex;justify-content:space-between;font-size:10px;font-weight:900;letter-spacing:1.5px;margin:20px 0 9px}.field-label span{color:var(--muted);font-size:9px}.setup-card input,.board-controls input,.board-controls select,.results-modal select{width:100%;padding:15px 14px;background:var(--input);color:var(--text);border:1px solid var(--line);border-radius:3px;outline:none}.setup-card input:focus,.board-controls input:focus,.board-controls select:focus,.results-modal select:focus{border-color:var(--red)}.btn{display:inline-flex;align-items:center;justify-content:center;gap:15px;min-height:48px;padding:0 22px;border:0;border-radius:3px;font-size:11px;font-weight:950;letter-spacing:1.1px;cursor:pointer;transition:transform .2s,filter .2s,background .2s}.btn:hover{transform:translateY(-2px);filter:brightness(1.1)}.btn-primary{background:var(--red);color:#fff}.btn-secondary{background:var(--surface-2);border:1px solid var(--line);color:var(--text)}.btn-danger-outline{border:1px solid var(--red);color:var(--red);background:transparent}.start-button{width:100%;margin-top:24px;height:56px}.start-button span{font-size:19px}.micro-copy{font-size:9px;letter-spacing:2px;color:var(--muted);text-align:center;margin:20px 0 0}.form-error{min-height:16px;color:var(--red);font-size:12px;margin:8px 0 0}.start-sequence{padding:42px 35px;text-align:center;min-height:420px;display:flex;flex-direction:column;justify-content:center}.start-sequence[hidden],.start-banner[hidden],.setup-card[hidden]{display:none}.start-sequence h2{margin-bottom:25px}.gantry{display:flex;justify-content:center;gap:12px;margin:25px auto;background:#090909;border:5px solid #333;border-radius:8px;padding:17px 22px;width:max-content;max-width:100%;box-shadow:0 10px 30px #0006}.light{width:40px;height:40px;border-radius:50%;background:#310811;border:4px solid #55101f;box-shadow:inset 0 0 10px #000}.light.on{background:#f20b35;box-shadow:0 0 10px #f20b35,0 0 28px #f20b3588,inset 0 0 7px #fff}.sequence-status{font-size:11px;letter-spacing:3px;font-weight:900;color:var(--muted)}.start-banner{font-size:clamp(40px,8vw,82px);font-weight:1000;font-style:italic;color:#21d66b;letter-spacing:3px;animation:pop .45s ease both;text-shadow:0 0 25px #21d66b66}@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:scale(1);opacity:1}}.site-footer{padding:22px clamp(20px,6vw,90px);border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:20px;color:var(--muted);font-size:9px;letter-spacing:1px;font-weight:800}.muted{font-weight:500}
+@media(max-width:760px){.site-header{height:68px;padding:0 18px}.header-actions{gap:14px}.nav-link{font-size:10px}.theme-label{display:none}.setup-shell{grid-template-columns:1fr;padding:42px 0 55px;gap:24px}.hero-copy{text-align:center;padding:10px 0}.hero-copy h1{font-size:86px;letter-spacing:-6px}.hero-description{margin-top:18px}.setup-card{padding:25px}.start-sequence{padding:25px 15px}.light{width:31px;height:31px}.gantry{gap:7px;padding:12px}.site-footer{flex-direction:column;text-align:center;line-height:1.6}}
+
+
+/* --------------------------------------------------------------------------
+   F1 DUEL visual refinement — inspired by the supplied reference ZIP.
+   Existing page structure and functionality are intentionally preserved.
+   -------------------------------------------------------------------------- */
+:root {
+  --font-display: "Chakra Petch", "Arial Narrow", sans-serif;
+  --font-sans: "Inter", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Courier New", monospace;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  --cherry-glow: rgba(220,20,60,.34);
+}
+:root, :root[data-theme="dark"] {
+  --bg-page: #080808; --bg-surface: #181818; --bg-surface-elevated: #222;
+  --bg-input: #101010; --text-primary: #fff; --text-secondary: #a3a3a3;
+  --text-muted: #737373; --border-color: #2c2c2c; --border-strong: #3e3e3e;
+  --grid-line: rgba(255,255,255,.035); --row-hover: rgba(220,20,60,.09);
+}
+/* Dark theme enforced across all F1 DUEL pages */
+body {font-family:var(--font-sans);background-color:var(--bg-page);color:var(--text-primary);line-height:1.5;position:relative;overflow-x:hidden}
+body {background-image:linear-gradient(to right,var(--grid-line) 1px,transparent 1px),linear-gradient(to bottom,var(--grid-line) 1px,transparent 1px);background-size:40px 40px;background-attachment:fixed}
+.site-header {position:sticky;top:0;z-index:50;background:var(--bg-page);border-bottom:1px solid var(--border-color);backdrop-filter:blur(12px)}
+.brand {font-family:var(--font-display);font-style:italic;letter-spacing:.04em}
+.brand-mark {box-shadow:0 0 16px var(--cherry-glow);transform:skewX(-18deg)}
+.panel {border-radius:var(--radius-md);box-shadow:var(--shadow-card,0 16px 40px rgba(0,0,0,.35));position:relative;overflow:hidden}
+.btn {font-family:var(--font-display);font-weight:700;letter-spacing:.06em;text-transform:uppercase;border-radius:var(--radius-sm)}
+.btn-primary {box-shadow:0 4px 18px var(--cherry-glow)}
+.btn-primary:hover:not(:disabled) {background:#b81031;box-shadow:0 6px 24px rgba(220,20,60,.5)}
+.section-kicker,.eyebrow,.field-label,.table-note,.timer-caption,.lap-count,.site-footer {font-family:var(--font-display)}
+h1,h2,.section-heading h2,.setup-card h2 {font-family:var(--font-display);font-weight:700}
+input,select {font-family:var(--font-sans)}
+.table-wrap {border-top:1px solid var(--border-color)}
+table {border-collapse:collapse}
+thead th {font-family:var(--font-display);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;background:var(--bg-surface-elevated);color:var(--text-secondary);padding:14px 18px;border-bottom:1px solid var(--border-color)}
+tbody td {font-family:var(--font-sans);padding:15px 18px;border-bottom:1px solid var(--border-color);font-size:.92rem}
+tbody tr:last-child td {border-bottom:0}
+tbody tr:hover {background:var(--row-hover)}
+.timer,.finish-total strong,.split-item strong,td {font-family:var(--font-mono);font-variant-numeric:tabular-nums}
+.card-stripe {height:4px;width:100%;background:linear-gradient(90deg,#dc143c 0%,#ff4d6d 50%,#dc143c 100%)}
+.site-footer {font-family:var(--font-display)}
+@media(max-width:600px){thead th,tbody td{padding:12px 11px;font-size:.78rem}}

@@ -1,0 +1,7 @@
+# OS/editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+# Local exports
+f1-duel-backup-*.json

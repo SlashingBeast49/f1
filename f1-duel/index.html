@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808"><title>F1 DUEL — Race Setup</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js" defer></script><script src="js/main.js" defer></script>
+</head>
+<body class="setup-page">
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="F1 Duel home"><span class="brand-mark">F1</span><span>DUEL</span></a>
+    <nav class="header-actions"><a class="nav-link" href="../index.html">Hub <span aria-hidden="true">↗</span></a><a class="nav-link" href="index3.html">Championship <span aria-hidden="true">↗</span></a></nav>
+  </header>
+  <main class="setup-shell">
+    <section class="hero-copy">
+      <p class="eyebrow"><span class="live-dot"></span> THE GRID IS YOURS</p>
+      <h1>F1 <span>DUEL</span></h1>
+      <p class="hero-subtitle">HEAD-TO-HEAD RACING</p>
+      <p class="hero-description">Two drivers. Custom laps. One winner.<br>Set your grid and settle it on the stopwatch.</p>
+    </section>
+    <section class="setup-card panel">
+      <div class="section-kicker">01 / RACE CONFIGURATION</div>
+      <h2>Who's on the grid?</h2>
+      <form id="setup-form" novalidate>
+        <label class="field-label" for="player1">PLAYER 1 <span>RED GARAGE · KEY [F]</span></label>
+        <input id="player1" name="player1" maxlength="24" autocomplete="off" placeholder="Enter driver name" required>
+        <label class="field-label" for="player2">PLAYER 2 <span>BLACK GARAGE · KEY [J]</span></label>
+        <input id="player2" name="player2" maxlength="24" autocomplete="off" placeholder="Enter driver name" required>
+        <label class="field-label" for="lap-count">NUMBER OF LAPS <span>RACE DISTANCE</span></label>
+        <input id="lap-count" name="laps" type="number" min="1" max="999" step="1" value="2" inputmode="numeric" placeholder="Enter number of laps" required>
+        <p class="form-error" id="setup-error" role="alert"></p>
+        <button class="btn btn-primary start-button" type="submit">START RACE <span aria-hidden="true">→</span></button>
+      </form>
+      <p class="micro-copy">5 LIGHTS. FULL FOCUS. GOOD LUCK.</p>
+    </section>
+    <section class="start-sequence panel" id="start-sequence" aria-live="polite" hidden>
+      <div class="section-kicker">02 / LIGHTS OUT</div><h2>Get ready, drivers.</h2>
+      <div class="gantry" aria-label="Five starting lights">
+        <div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div><div class="light"></div>
+      </div>
+      <p class="sequence-status" id="sequence-status">WAIT FOR THE LIGHTS</p>
+      <div class="start-banner" id="start-banner" hidden>START!</div>
+    </section>
+  </main>
+  <footer class="site-footer"><span>F1 DUEL <span class="muted">/ BUILT FOR THE BATTLE</span></span><span>UNOFFICIAL FAN PROJECT · NOT AFFILIATED WITH FORMULA 1</span></footer>
+</body></html>

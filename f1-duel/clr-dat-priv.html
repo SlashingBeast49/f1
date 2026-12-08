@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808"><title>F1 DUEL — Clear Data</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script src="js/theme.js" defer></script>
+  <script src="js/database.js" defer></script>
+</head>
+<body class="setup-page">
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="F1 Duel home"><span class="brand-mark">F1</span><span>DUEL</span></a>
+  </header>
+  <main class="setup-shell" style="grid-template-columns:minmax(0,520px);justify-content:center">
+    <section class="panel" style="padding:36px;text-align:center">
+      <div class="section-kicker">DATA CONTROL</div>
+      <h2 id="clear-title">Clearing leaderboard…</h2>
+      <p id="clear-status" class="sequence-status" style="margin-top:12px">RESETTING LOCAL CHAMPIONSHIP DATA</p>
+      <p id="clear-error" class="form-error" role="alert" style="margin-top:14px"></p>
+      <a id="home-link" class="btn btn-primary" href="index.html" hidden style="margin-top:18px">RETURN TO HOME <span>→</span></a>
+    </section>
+  </main>
+  <script>
+    document.addEventListener("DOMContentLoaded", async () => {
+      const title = document.getElementById("clear-title");
+      const status = document.getElementById("clear-status");
+      const error = document.getElementById("clear-error");
+      const homeLink = document.getElementById("home-link");
+      try {
+        sessionStorage.removeItem("f1-duel-active");
+        await F1Database.clearAll();
+        title.textContent = "Leaderboard cleared";
+        status.textContent = "REDIRECTING TO HOME PAGE…";
+        window.location.replace("index.html");
+      } catch (err) {
+        title.textContent = "Could not clear data";
+        status.textContent = "OPERATION FAILED";
+        error.textContent = err && err.message ? err.message : "Unknown database error.";
+        homeLink.hidden = false;
+      }
+    });
+  </script>
+</body>
+</html>

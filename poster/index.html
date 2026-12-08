@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808">
+  <title>F1 DUEL — Poster Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/poster.css">
+  <script src="js/qrcode.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/poster.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="../index.html" aria-label="Back to F1 Duel Suite Hub">
+      <span class="brand-mark">F1</span>
+      <span>POSTER STUDIO</span>
+    </a>
+    <nav class="header-actions" aria-label="Navigation">
+      <a class="nav-link" href="../index.html">Hub <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="../f1-duel/index.html">F1 Duel <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="../guess-lap-time/index.html">Las Vegas Game <span aria-hidden="true">↗</span></a>
+      <button class="qr-trigger" id="open-qr-modal-btn" type="button">QR ACCESS</button>
+    </nav>
+  </header>
+
+  <main class="studio-shell">
+    <!-- Start QR Access Card to open this subpage on mobile -->
+    <section class="panel qr-start-banner" id="qr-start-banner" aria-label="Scan QR code to access Poster Studio">
+      <div class="card-stripe"></div>
+      <div class="qr-start-inner">
+        <div class="qr-box" id="qr-start-box"></div>
+        <div class="qr-copy">
+          <p class="eyebrow"><span class="live-dot"></span> INSTANT MOBILE ACCESS</p>
+          <h1>F1 POSTER <span>STUDIO</span></h1>
+          <p>
+            Scan this QR code at the start to open the Poster Studio directly on your phone or tablet. Customize team logos, driver portraits, F1 cars, and download your bespoke print.
+          </p>
+          <div class="qr-url-row">
+            <input class="qr-url-input" id="qr-url-input" type="text" aria-label="QR target URL">
+            <button class="btn btn-secondary" id="copy-qr-link-btn" type="button" style="min-height:36px;padding:0 14px">COPY URL</button>
+          </div>
+        </div>
+        <div class="qr-actions">
+          <button class="btn btn-secondary" id="dismiss-qr-btn" type="button" style="min-height:38px">HIDE BANNER</button>
+        </div>
+      </div>
+    </section>
+
+    <div class="studio-grid">
+      <!-- Left: Live Interactive Poster Canvas -->
+      <section class="panel stage-panel" aria-label="Live poster preview">
+        <div class="card-stripe"></div>
+        <div class="stage-toolbar">
+          <span class="section-kicker">LIVE POSTER CANVAS</span>
+          <span class="poster-code-pill">CODE: <strong id="poster-code-value">F1P-FER-16-BG1-L1-34</strong></span>
+        </div>
+
+        <div class="stage-canvas-area">
+          <article class="poster-frame layout-editorial" id="poster-frame">
+            <div class="poster-bg-layer" id="poster-bg-layer"></div>
+            <div class="poster-bg-pattern" id="poster-bg-pattern"></div>
+            <div class="poster-accent-bar"></div>
+
+            <div class="poster-content">
+              <header class="poster-header">
+                <div class="poster-team-lockup">
+                  <div class="poster-logo-wrap" id="poster-logo-wrap">
+                    <img class="poster-logo-img" id="poster-logo-img" src="" alt="Team logo">
+                  </div>
+                  <span class="poster-kicker" id="poster-team-kicker">SCUDERIA FERRARI HP · SF-24</span>
+                </div>
+                <div class="poster-driver-number" id="poster-driver-number">#16</div>
+              </header>
+
+              <div class="poster-visual-stage">
+                <div class="poster-driver-card" id="poster-driver-card">
+                  <img id="poster-driver-img" src="" alt="Driver portrait">
+                </div>
+                <div class="poster-car-card" id="poster-car-card">
+                  <img id="poster-car-img" src="" alt="Formula 1 car">
+                  <span class="poster-car-tag" id="poster-car-tag">SF-24 · FERRARI 066/12</span>
+                </div>
+              </div>
+
+              <footer class="poster-footer">
+                <div>
+                  <h2 class="poster-driver-name" id="poster-driver-name">CHARLES LECLERC</h2>
+                  <div class="poster-tagline" id="poster-tagline">LAS VEGAS GRAND PRIX EDITION</div>
+                </div>
+                <div class="poster-specs" id="poster-specs">MARANELLO, IT<br>F1P-FER-16</div>
+              </footer>
+            </div>
+          </article>
+        </div>
+
+        <div class="stage-footer-actions">
+          <button class="btn btn-primary" id="download-poster-btn" type="button">↓ DOWNLOAD POSTER (PNG)</button>
+          <button class="btn btn-secondary" id="print-poster-btn" type="button">PRINT / SAVE PDF</button>
+          <button class="btn btn-secondary" id="randomize-btn" type="button">RANDOMIZE</button>
+        </div>
+        <div style="padding:0 20px 14px">
+          <p class="export-status" id="export-status">Ready to export high-resolution 1200×1600 PNG poster.</p>
+        </div>
+      </section>
+
+      <!-- Right: Studio Configurator Controls -->
+      <aside class="panel" aria-label="Poster customization studio">
+        <div class="card-stripe"></div>
+        <div class="studio-controls">
+          <div class="control-block">
+            <div class="section-kicker">01 / CONSTRUCTOR</div>
+            <h2>Select Formula 1 Team</h2>
+            <div class="team-grid" id="team-grid"></div>
+          </div>
+
+          <div class="control-block">
+            <div class="section-kicker">02 / DRIVER LINEUP</div>
+            <h2>Select Team Driver</h2>
+            <div class="team-grid" id="driver-grid"></div>
+          </div>
+
+          <div class="control-block">
+            <div class="section-kicker">03 / BACKDROP</div>
+            <h2>Choose Poster Background</h2>
+            <div class="bg-grid" id="bg-grid"></div>
+          </div>
+
+          <div class="control-block">
+            <div class="section-kicker">04 / ELEMENTS &amp; COMPOSITION</div>
+            <h2>Layers &amp; Layout</h2>
+            <div class="toggle-row" style="margin-bottom:12px">
+              <button class="toggle-pill active" id="toggle-logo" type="button">TEAM LOGO</button>
+              <button class="toggle-pill active" id="toggle-driver" type="button">DRIVER PHOTO</button>
+              <button class="toggle-pill active" id="toggle-car" type="button">F1 CAR</button>
+            </div>
+            <div class="field-row">
+              <div>
+                <label class="field-label" for="layout-select">POSTER LAYOUT</label>
+                <select id="layout-select">
+                  <option value="editorial">Editorial Stack</option>
+                  <option value="split">Split Telemetry</option>
+                  <option value="hero-car">Hero Chassis</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label" for="ratio-select">FORMAT</label>
+                <select id="ratio-select">
+                  <option value="poster">3:4 Studio Poster</option>
+                  <option value="wallpaper">9:16 Mobile Wallpaper</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="control-block">
+            <div class="section-kicker">05 / EDITION TAGLINE</div>
+            <label class="field-label" for="tagline-input" style="margin-top:8px">POSTER SUBTITLE</label>
+            <input id="tagline-input" type="text" maxlength="40" value="LAS VEGAS GRAND PRIX EDITION" placeholder="Enter custom edition text">
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Cited Image & Logo Sources -->
+    <section class="panel sources-panel" aria-label="Official team logo and public image sources">
+      <div class="section-kicker">06 / ATTRIBUTIONS &amp; SOURCES</div>
+      <h2>Team Logos &amp; Public Driver / Car Image Sources</h2>
+      <div class="sources-grid" id="sources-grid"></div>
+    </section>
+  </main>
+
+  <!-- Enlarged QR Modal -->
+  <div class="modal-backdrop" id="qr-modal-backdrop" hidden>
+    <div class="panel qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+      <button class="modal-close" id="close-qr-modal-btn" type="button" aria-label="Close QR dialog">&times;</button>
+      <div class="section-kicker">MOBILE SCAN</div>
+      <h2 id="qr-modal-title" style="font-family:var(--font-display);margin:8px 0 4px">Open Poster Studio</h2>
+      <p style="font-size:12px;color:var(--text-secondary);margin:0">Point your phone camera at the QR code below.</p>
+      <div class="qr-modal-box" id="qr-modal-box"></div>
+    </div>
+  </div>
+
+  <footer class="site-footer">
+    <span>F1 DUEL SUITE <span class="muted">/ POSTER STUDIO</span></span>
+    <span>TEAM LOGOS &amp; PHOTOS HOTLINKED FROM OFFICIAL &amp; PUBLIC SOURCES LISTED ABOVE</span>
+  </footer>
+</body>
+</html>
