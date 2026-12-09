@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080808">
+<title>F1 DUEL — F1 Facts Broadcast</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+:root {
+  --red: #dc143c;
+  --red-hover: #b81031;
+  --cherry-glow: rgba(220, 20, 60, 0.34);
+  --bg-page: #080808;
+  --bg-surface: #181818;
+  --bg-surface-elevated: #222222;
+  --bg-input: #101010;
+  --text-primary: #ffffff;
+  --text-secondary: #a3a3a3;
+  --text-muted: #929292;
+  --border-color: #2c2c2c;
+  --border-strong: #3e3e3e;
+  --grid-line: rgba(255, 255, 255, 0.035);
+  --font-display: "Chakra Petch", "Arial Narrow", sans-serif;
+  --font-sans: "Inter", Arial, sans-serif;
+  --font-mono: "JetBrains Mono", "Courier New", monospace;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  color-scheme: dark;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.site-header {
+  height: 74px;
+  padding: 0 clamp(18px, 4vw, 56px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  background: rgba(8, 8, 8, 0.92);
+  border-bottom: 1px solid var(--border-color);
+  backdrop-filter: blur(12px);
+  position: relative;
+  z-index: 10;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 19px;
+  letter-spacing: 0.04em;
+}
+
+.brand-mark {
+  background: var(--red);
+  color: #ffffff;
+  padding: 6px 10px 5px;
+  font-style: italic;
+  transform: skewX(-18deg);
+  letter-spacing: -1px;
+  box-shadow: 0 0 16px var(--cherry-glow);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.nav-link {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  transition: color 0.2s;
+}
+
+.nav-link:hover {
+  color: var(--text-primary);
+}
+
+.nav-link span {
+  color: var(--red);
+}
+
+.live {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(220, 20, 60, 0.16);
+  border: 1px solid rgba(220, 20, 60, 0.55);
+  color: #ffffff;
+  padding: 7px 14px;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  border-radius: var(--radius-sm);
+  box-shadow: 0 0 16px rgba(220, 20, 60, 0.25);
+}
+
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--red);
+  box-shadow: 0 0 10px var(--red);
+}
+
+main {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  padding: 28px clamp(16px, 4vw, 48px) 96px;
+  background-color: var(--bg-page);
+}
+
+.fact-background {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background-size: cover;
+  background-position: center;
+  opacity: 0.8;
+  transition: opacity 0.8s ease;
+  transform: scale(1.03);
+  background-image: linear-gradient(135deg, #160409, #2b0610 50%, #080808);
+}
+
+.fact-background::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(
+      90deg,
+      rgba(8, 8, 8, 0.92),
+      rgba(22, 4, 9, 0.65),
+      rgba(8, 8, 8, 0.92)
+    );
+  background-size: 40px 40px, 40px 40px, 100% 100%;
+}
+
+.glow {
+  position: absolute;
+  width: 60vw;
+  height: 60vw;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(220, 20, 60, 0.2),
+    transparent 70%
+  );
+  z-index: 1;
+  pointer-events: none;
+}
+
+.content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1120px;
+}
+
+.eyebrow {
+  color: var(--red);
+  font-family: var(--font-display);
+  letter-spacing: 5px;
+  font-weight: 700;
+  font-size: clamp(13px, 1.5vw, 18px);
+  text-transform: uppercase;
+}
+
+#category {
+  color: #ff99ab;
+  font-family: var(--font-mono);
+  font-size: clamp(13px, 1.3vw, 16px);
+  letter-spacing: 4px;
+  margin-top: 12px;
+  text-transform: uppercase;
+}
+
+#fact {
+  font-family: var(--font-display);
+  font-size: clamp(44px, 7.8vw, 96px);
+  line-height: 0.98;
+  font-weight: 700;
+  font-style: italic;
+  margin: 18px 0;
+  text-transform: uppercase;
+  letter-spacing: -1.5px;
+  text-shadow: 0 8px 32px rgba(0, 0, 0, 0.75);
+}
+
+#description {
+  font-size: clamp(17px, 2vw, 24px);
+  line-height: 1.5;
+  color: #e6e6e6;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+#counter {
+  margin-top: 28px;
+  color: var(--red);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 3px;
+}
+
+.progress {
+  width: min(460px, 80vw);
+  height: 5px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-color);
+  margin: 14px auto;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+#bar {
+  height: 100%;
+  width: 100%;
+  background: linear-gradient(90deg, #dc143c, #ff4d6d);
+  box-shadow: 0 0 12px var(--cherry-glow);
+  transition: width 1s linear;
+}
+
+#timer {
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 2.5px;
+}
+
+.screensaver-hint {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid rgba(220, 20, 60, 0.45);
+  background: rgba(8, 8, 8, 0.8);
+  color: var(--text-secondary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1.4px;
+  text-transform: uppercase;
+}
+
+.screensaver-hint[hidden] {
+  display: none;
+}
+
+.controls-left {
+  position: absolute;
+  top: 90px;
+  left: clamp(16px, 3vw, 32px);
+  z-index: 6;
+}
+
+.controls-right {
+  position: absolute;
+  top: 90px;
+  right: clamp(16px, 3vw, 32px);
+  z-index: 6;
+  display: flex;
+  gap: 8px;
+}
+
+button {
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  padding: 9px 14px;
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+
+button:hover {
+  background: var(--red);
+  border-color: var(--red);
+  transform: translateY(-1px);
+}
+
+footer {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  z-index: 8;
+}
+
+.ticker {
+  height: 44px;
+  background: linear-gradient(90deg, #b81031, #dc143c, #b81031);
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+  display: flex;
+  align-items: center;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.ticker span {
+  display: inline-block;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  padding-left: 100%;
+  animation: ticker 28s linear infinite;
+}
+
+@keyframes ticker {
+  to { transform: translateX(-100%); }
+}
+
+.bottom {
+  height: 30px;
+  background: rgba(8, 8, 8, 0.96);
+  border-top: 1px solid var(--border-color);
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 3%;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 1.4px;
+}
+
+.fade {
+  animation: appear 0.4s ease;
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 680px) {
+  .site-header {
+    height: auto;
+    padding: 12px 16px;
+  }
+
+  .live {
+    padding: 6px 10px;
+    font-size: 10px;
+  }
+
+  .controls-left,
+  .controls-right {
+    top: 76px;
+  }
+
+  button {
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+
+  #fact {
+    font-size: clamp(34px, 9.5vw, 52px);
+  }
+
+  .bottom {
+    font-size: 8px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header class="site-header">
+  <a class="brand" href="index.html" aria-label="Back to F1 Duel Suite Hub">
+    <span class="brand-mark">F1</span>
+    <span>F1 FACTS</span>
+  </a>
+
+  <div class="header-actions">
+    <a class="nav-link" href="index.html">Hub <span aria-hidden="true">↗</span></a>
+    <button onclick="togglePause()" id="pauseBtn" type="button">Ⅱ PAUSE</button>
+    <div class="live"><span class="live-dot"></span> LIVE</div>
+  </div>
+</header>
+
+<div class="controls-left">
+  <button onclick="prevFact()" type="button">« PREVIOUS</button>
+</div>
+
+<div class="controls-right">
+  <button onclick="nextFact()" type="button">NEXT »</button>
+  <button onclick="fullScreen()" type="button" aria-label="Toggle fullscreen">⛶</button>
+</div>
+
+<main>
+  <div class="fact-background" id="factBackground"></div>
+  <div class="glow"></div>
+
+  <div class="content">
+    <div class="eyebrow">DID YOU KNOW?</div>
+    <div id="category">FORMULA 1 TRIVIA</div>
+    <div id="fact">F1 FACTS</div>
+    <div id="description">
+      Your ultimate Formula 1 knowledge experience.
+    </div>
+    <div id="counter">FACT 1</div>
+    <div class="progress">
+      <div id="bar"></div>
+    </div>
+    <div id="timer">NEXT FACT IN 12 SECONDS</div>
+    <div class="screensaver-hint" id="screensaverHint" hidden>
+      IDLE BROADCAST ACTIVE · MOVE MOUSE OR CLICK ANY BUTTON TO RETURN TO HOMEPAGE
+    </div>
+  </div>
+</main>
+
+<footer>
+  <div class="ticker">
+    <span>
+      🏁 WELCOME TO F1 DUEL SUITE BROADCAST •
+      FEEL THE F1 EXPERIENCE •
+      FIVE LIGHTS TO CHEQUERED FLAG •
+      🏎️ KEEP RACING •
+    </span>
+  </div>
+
+  <div class="bottom">
+    <span>F1 DUEL SUITE / LIVE FACTS FEED</span>
+    <span>DARK TELEMETRY EDITION</span>
+    <span>RACE MODE ACTIVE</span>
+  </div>
+</footer>
+
+<script>
+const facts = [
+  {
+    category: "DRIVER LEGENDS",
+    title: "AYRTON SENNA",
+    text: "Senna won three Formula 1 World Drivers' Championships.",
+    image: "https://commons.wikimedia.org/wiki/Special:FilePath/1989_Belgian_GP_race_start_01.jpg"
+  },
+  {
+    category: "DRIVER LEGENDS",
+    title: "MICHAEL SCHUMACHER",
+    text: "Schumacher won seven Formula 1 World Drivers' Championships.",
+    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Schumacher,_Kovalainen,_Massa_and_Senna_(7455555462).jpg"
+  },
+  {
+    category: "DRIVER LEGENDS",
+    title: "LEWIS HAMILTON",
+    text: "Hamilton has won seven Formula 1 World Drivers' Championships.",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRIevt2FFHPUUCZqJMCYpLgZkyXOlJ8L_WjH9rmieS3jUGoia_e9Uois5Sw&s=10"
+  },
+  {
+    category: "TECHNOLOGY",
+    title: "THE HALO",
+    text: "The Halo became mandatory in Formula 1 in 2018.",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSd6dzLUsJalK2h1PqR8bsgW9MtdBgYIncVI6gOZmFYS8wJDCP1QTDCNMo&s=10"
+  },
+  {
+    category: "PIT LANE",
+    title: "LIGHTNING PIT STOPS",
+    text: "Top F1 pit crews can change all four tyres in around two seconds.",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTcST1Ci4xma669jicQYoGNbuxiLkJ7NZtna1qjxQLGz8OEpKFb6o5086E&s=10"
+  },
+  {
+    category: "RACE TRACKS",
+    title: "MONACO",
+    text: "The Monaco Grand Prix is famous for its narrow streets and tight corners.",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQzrcX14H8uY5250ztcp2IqTwLDM1qNluWoru8l-uo5okDfCxNiKN3ZyHpV&s=10"
+  },
+  {
+    category: "RACE TRACKS",
+    title: "MONZA",
+    text: "Monza is nicknamed the Temple of Speed.",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSHeycI1HDX69GeawnJ98vTUfuajHQP9uFAWmbF_jw5X8z3hJapG1gheKs&s=10"
+  },
+  {
+    category: "F1 HISTORY",
+    title: "FERRARI",
+    text: "Ferrari has competed in every F1 season since the championship began in 1950.",
+    image: "https://commons.wikimedia.org/wiki/Special:FilePath/Alain_Prost,_1990_USA_GP_Phoenix.jpg"
+  },
+  {
+    category: "RACING SCIENCE",
+    title: "DOWNFORCE",
+    text: "Downforce helps F1 cars corner at high speeds.",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSeCgAgzRA8K4gxtHskQ3MiE1xOXNIZpjw2Q9nFxwjyfA&s=10"
+  },
+  {
+    category: "RACING SCIENCE",
+    title: "TYRE COMPOUNDS",
+    text: "Dry-weather F1 tyres are designated soft, medium and hard.",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSVv5YOE1NSWDZArhY5OtwckBHnRW_Y_C5a6nVQT7P7Bg&s=10"
+  },
+  {
+    category: "F1 HISTORY",
+    title: "THE FIRST CHAMPION",
+    text: "Giuseppe Farina became the first Formula 1 World Drivers' Champion in 1950.",
+    image: "https://commons.wikimedia.org/wiki/Special:FilePath/1989_Belgian_GP_race_start_01.jpg"
+  },
+  {
+    category: "TECHNOLOGY",
+    title: "CARBON FIBRE",
+    text: "Carbon fibre composites are essential to modern F1 car construction.",
+    image: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRpXD0sxrQe6fAvRrwVU9p556i4SJHpDyjqaG4DGJoZDw&s=10"
+  }
+];
+
+let historyStack = [];
+let historyPos = -1;
+let remaining = 12;
+let paused = false;
+
+const FALLBACK_BG = "linear-gradient(135deg, #160409, #2b0610 50%, #080808)";
+
+function setBackground(bg, url) {
+  if (!url) {
+    bg.style.backgroundImage = FALLBACK_BG;
+    bg.style.opacity = "0.8";
+    return;
+  }
+
+  const newImage = new Image();
+
+  newImage.onload = () => {
+    bg.style.backgroundImage = `url("${url}")`;
+    bg.style.opacity = "0.45";
+  };
+
+  newImage.onerror = () => {
+    bg.style.backgroundImage = FALLBACK_BG;
+    bg.style.opacity = "0.75";
+  };
+
+  newImage.src = url;
+}
+
+function showFactByIndex(index) {
+  const fact = facts[index];
+  const ids = ["category", "fact", "description"];
+
+  ids.forEach((id) => {
+    const el = document.getElementById(id);
+    el.classList.remove("fade");
+    void el.offsetWidth;
+    el.classList.add("fade");
+  });
+
+  document.getElementById("category").textContent = fact.category;
+  document.getElementById("fact").textContent = fact.title;
+  document.getElementById("description").textContent = fact.text;
+  document.getElementById("counter").textContent =
+    "FACT " + (index + 1) + " / " + facts.length;
+
+  const bg = document.getElementById("factBackground");
+  bg.style.opacity = "0";
+  setTimeout(() => setBackground(bg, fact.image), 300);
+
+  remaining = 12;
+  updateDisplay();
+}
+
+function nextFact() {
+  if (historyPos < historyStack.length - 1) {
+    historyPos++;
+    showFactByIndex(historyStack[historyPos]);
+    return;
+  }
+
+  const currentIndex = historyPos >= 0 ? historyStack[historyPos] : -1;
+  let index;
+
+  do {
+    index = Math.floor(Math.random() * facts.length);
+  } while (index === currentIndex);
+
+  historyStack.push(index);
+  historyPos = historyStack.length - 1;
+  showFactByIndex(index);
+}
+
+function prevFact() {
+  if (historyPos > 0) {
+    historyPos--;
+    showFactByIndex(historyStack[historyPos]);
+  }
+}
+
+function updateDisplay() {
+  document.getElementById("timer").textContent =
+    paused ? "DISPLAY PAUSED" :
+    "NEXT FACT IN " + remaining + " SECONDS";
+
+  document.getElementById("bar").style.width =
+    (remaining / 12 * 100) + "%";
+}
+
+function togglePause() {
+  paused = !paused;
+  document.getElementById("pauseBtn").textContent =
+    paused ? "▶ RESUME" : "Ⅱ PAUSE";
+  updateDisplay();
+}
+
+function fullScreen() {
+  if (!document.fullscreenElement) {
+    document.documentElement.requestFullscreen();
+  } else {
+    document.exitFullscreen();
+  }
+}
+
+setInterval(() => {
+  if (paused) return;
+  remaining--;
+  if (remaining <= 0) {
+    nextFact();
+  } else {
+    updateDisplay();
+  }
+}, 1000);
+
+nextFact();
+
+// Return to homepage automatically on activity when opened via idle timeout
+const isIdleScreensaver = new URLSearchParams(window.location.search).get("idle") === "1";
+
+if (isIdleScreensaver) {
+  const hint = document.getElementById("screensaverHint");
+  if (hint) hint.hidden = false;
+
+  const armedAt = performance.now() + 400;
+  let lastMouseX = null;
+  let lastMouseY = null;
+  let returning = false;
+
+  function returnHome() {
+    if (returning) return;
+    returning = true;
+    window.location.replace("index.html");
+  }
+
+  document.addEventListener("mousemove", (event) => {
+    if (performance.now() < armedAt) {
+      lastMouseX = event.clientX;
+      lastMouseY = event.clientY;
+      return;
+    }
+    if (lastMouseX === null || lastMouseY === null) {
+      lastMouseX = event.clientX;
+      lastMouseY = event.clientY;
+      if (event.movementX !== 0 || event.movementY !== 0) {
+        returnHome();
+      }
+      return;
+    }
+    if (event.clientX !== lastMouseX || event.clientY !== lastMouseY) {
+      returnHome();
+    }
+  }, { passive: true });
+
+  ["mousedown", "pointerdown", "click", "touchstart", "keydown"].forEach((evt) => {
+    document.addEventListener(evt, returnHome, { capture: true, passive: true });
+  });
+} else {
+  document.addEventListener("keydown", (e) => {
+    if (e.code === "Space") {
+      e.preventDefault();
+      togglePause();
+    }
+    if (e.code === "ArrowRight") {
+      nextFact();
+    }
+    if (e.code === "ArrowLeft") {
+      prevFact();
+    }
+    if (e.key.toLowerCase() === "f") {
+      fullScreen();
+    }
+  });
+}
+</script>
+
+</body>
+</html>

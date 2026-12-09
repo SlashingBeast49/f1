@@ -19,8 +19,10 @@
     <nav class="header-actions" aria-label="Primary experiences">
       <a class="nav-link" href="f1-duel/index.html">F1 Duel <span aria-hidden="true">↗</span></a>
       <a class="nav-link" href="poster/index.html">Poster Studio <span aria-hidden="true">↗</span></a>
-      <a class="nav-link" href="guess-lap-time/index.html">Las Vegas Game <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="guess-lap-time/index.html">Las Vegas <span aria-hidden="true">↗</span></a>
       <a class="nav-link" href="reaction-timer/index.html">Reaction Test <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="F1-Race-Strategist/index.html">Strategist <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="f1factss.html">F1 Facts <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
@@ -29,11 +31,11 @@
       <div>
         <p class="eyebrow"><span class="live-dot"></span> PADDOCK COMMAND CENTER</p>
         <h1>F1 <span>SUITE</span></h1>
-        <p class="hero-subtitle">RACE · DESIGN · PREDICT · REACT</p>
+        <p class="hero-subtitle">RACE · DESIGN · PREDICT · STRATEGIZE</p>
         <p class="hero-description">
-          Four motorsport experiences unified under one dark telemetry grid.
-          Battle head-to-head on the stopwatch, craft bespoke team &amp; driver posters,
-          predict racecraft timing on a 2D Las Vegas Strip Circuit, or test your lights-out reflexes.
+          Six motorsport experiences unified under one dark telemetry grid.
+          Battle head-to-head on the stopwatch, craft bespoke posters, predict Las Vegas lap times,
+          test your lights-out reflexes, command the pit wall, or watch live F1 trivia.
         </p>
       </div>
 
@@ -44,11 +46,11 @@
           <div class="brief-grid">
             <div class="brief-stat">
               <small>MODULES</small>
-              <strong>04 LIVE</strong>
+              <strong>06 LIVE</strong>
             </div>
             <div class="brief-stat">
-              <small>CIRCUIT</small>
-              <strong>LAS VEGAS</strong>
+              <small>IDLE FEED</small>
+              <strong>F1 FACTS</strong>
             </div>
             <div class="brief-stat">
               <small>DISPLAY</small>
@@ -164,6 +166,58 @@
           </div>
         </div>
       </article>
+
+      <article class="panel">
+        <div class="card-stripe"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="section-kicker">05 / PIT WALL STRATEGY</span>
+            <span class="mode-pill">20 LAPS</span>
+          </div>
+          <h2>RACE STRATEGIST</h2>
+          <p class="card-desc">
+            Command the pit wall against an AI rival over 20 laps. Time your pit windows, read dynamic weather radar, and manage tyre wear.
+          </p>
+          <ul class="feature-list">
+            <li>5 FIA tyre compounds &amp; live wear telemetry</li>
+            <li>Dynamic rain radar, Safety Cars &amp; team radio</li>
+            <li>Post-race strategy debrief &amp; Web Audio FX</li>
+          </ul>
+          <div class="card-preview">
+            <span>RACE FORMAT</span>
+            <strong>20 LAPS · PIT WALL</strong>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="F1-Race-Strategist/index.html">ENTER PIT WALL <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </article>
+
+      <article class="panel">
+        <div class="card-stripe"></div>
+        <div class="card-body">
+          <div class="card-top">
+            <span class="section-kicker">06 / LIVE BROADCAST</span>
+            <span class="mode-pill">IDLE FEED</span>
+          </div>
+          <h2>F1 FACTS</h2>
+          <p class="card-desc">
+            Full-screen Formula 1 trivia broadcast with rotating historic facts, live countdown ticker, and automatic hub idle screensaver mode.
+          </p>
+          <ul class="feature-list">
+            <li>12-second broadcast rotation &amp; live ticker</li>
+            <li>Auto-launches when homepage sits idle</li>
+            <li>Instant return to hub on mouse or click</li>
+          </ul>
+          <div class="card-preview">
+            <span>BROADCAST MODE</span>
+            <strong>AUTO · 12S ROTATION</strong>
+          </div>
+          <div class="card-actions">
+            <a class="btn btn-primary" href="f1factss.html">OPEN F1 FACTS <span aria-hidden="true">→</span></a>
+          </div>
+        </div>
+      </article>
     </section>
   </main>
 
@@ -171,5 +225,36 @@
     <span>F1 DUEL SUITE <span class="muted">/ BUILT FOR THE BATTLE</span></span>
     <span>UNOFFICIAL FAN PROJECT · NOT AFFILIATED WITH FORMULA 1</span>
   </footer>
+
+  <script>
+    (function () {
+      const IDLE_TIMEOUT_MS = 20000;
+      let idleTimer = null;
+
+      function launchFactsScreensaver() {
+        if (document.visibilityState === 'hidden') return;
+        window.location.href = 'f1factss.html?idle=1';
+      }
+
+      function resetIdleTimer() {
+        clearTimeout(idleTimer);
+        if (document.visibilityState === 'hidden') return;
+        idleTimer = setTimeout(launchFactsScreensaver, IDLE_TIMEOUT_MS);
+      }
+
+      ['mousemove', 'mousedown', 'pointerdown', 'click', 'keydown', 'scroll', 'wheel', 'touchstart']
+        .forEach((evt) => window.addEventListener(evt, resetIdleTimer, { passive: true }));
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          resetIdleTimer();
+        } else {
+          clearTimeout(idleTimer);
+        }
+      });
+
+      resetIdleTimer();
+    })();
+  </script>
 </body>
 </html>

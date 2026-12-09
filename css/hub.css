@@ -56,8 +56,8 @@ a {
   position: sticky;
   top: 0;
   z-index: 50;
-  height: 78px;
-  padding: 0 clamp(20px, 6vw, 90px);
+  min-height: 74px;
+  padding: 10px clamp(20px, 5vw, 72px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -91,7 +91,8 @@ a {
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 24px;
+  justify-content: flex-end;
+  gap: 20px;
   flex-wrap: wrap;
 }
 
@@ -230,7 +231,7 @@ a {
 
 .experience-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(3, 1fr);
   gap: 22px;
   align-items: stretch;
 }
@@ -413,12 +414,12 @@ a {
   font-weight: 500;
 }
 
-@media (max-width: 980px) {
+@media (max-width: 1040px) {
   .hub-hero {
     grid-template-columns: 1fr;
   }
   .experience-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(2, 1fr);
   }
 }
 
@@ -440,6 +441,9 @@ a {
     letter-spacing: -2px;
   }
   .brief-grid {
+    grid-template-columns: 1fr;
+  }
+  .experience-grid {
     grid-template-columns: 1fr;
   }
   .site-footer {
