@@ -7,9 +7,26 @@
   const lights = [...document.querySelectorAll(".light")];
   const status = document.getElementById("sequence-status");
   const banner = document.getElementById("start-banner");
+  const startAudio = window.F1Sound
+    ? window.F1Sound.create("../sounds/start%20sound%20new.mp3.mpeg", { volume: 0.9 })
+    : null;
+
+  const LIGHT_CUES = [0.45, 1.95, 3.30, 4.55, 6.05];
+  const LIGHTS_OUT_CUE = 7.65;
+  const LAUNCH_DELAY_SEC = 1.55;
+
   let running = false;
-  const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
-  form.addEventListener("submit", async event => {
+  let lightsOutTriggered = false;
+
+  if (window.F1Sound) {
+    window.F1Sound.initToggleButtons(() => {
+      if (running && startAudio && !startAudio.ended) {
+        startAudio.play().catch(() => {});
+      }
+    });
+  }
+
+  form.addEventListener("submit", event => {
     event.preventDefault();
     if (running) return;
     const p1 = document.getElementById("player1").value.trim();
@@ -32,20 +49,57 @@
       p2Laps: [],
       createdAt: Date.now()
     }));
-    card.hidden = true; sequence.hidden = false;
+    card.hidden = true;
+    sequence.hidden = false;
     status.textContent = "LIGHTS SEQUENCE INITIATED";
-    for (let i = 0; i < lights.length; i++) { await wait(650); lights[i].classList.add("on"); }
-    status.textContent = "HOLD YOUR LINE";
-    await wait(950);
-    lights.forEach(light => light.classList.remove("on"));
-    await wait(250);
-    banner.hidden = false; status.textContent = "LIGHTS OUT — AND AWAY WE GO";
-    // Epoch-based high-resolution timestamp survives the page navigation.
-    const startEpochMs = performance.timeOrigin + performance.now();
-    const active = JSON.parse(sessionStorage.getItem("f1-duel-active"));
-    active.startEpochMs = startEpochMs;
-    sessionStorage.setItem("f1-duel-active", JSON.stringify(active));
-    await wait(700);
-    window.location.href = "index2.html";
+
+    if (startAudio) {
+      startAudio.currentTime = 0;
+      if (!window.F1Sound || !window.F1Sound.isMuted()) {
+        startAudio.play().catch(() => {});
+      }
+    }
+
+    let litCount = 0;
+    let fallbackStartMs = performance.now();
+
+    function step() {
+      let elapsedSec;
+      if (startAudio && !startAudio.paused && !startAudio.ended && startAudio.currentTime > 0) {
+        elapsedSec = startAudio.currentTime;
+        fallbackStartMs = performance.now() - elapsedSec * 1000;
+      } else {
+        elapsedSec = (performance.now() - fallbackStartMs) / 1000;
+      }
+
+      while (litCount < lights.length && elapsedSec >= LIGHT_CUES[litCount]) {
+        lights[litCount].classList.add("on");
+        litCount++;
+        if (litCount === lights.length) {
+          status.textContent = "HOLD YOUR LINE";
+        }
+      }
+
+      if (!lightsOutTriggered && elapsedSec >= LIGHTS_OUT_CUE) {
+        lightsOutTriggered = true;
+        lights.forEach(light => light.classList.remove("on"));
+        banner.hidden = false;
+        status.textContent = "LIGHTS OUT — AND AWAY WE GO";
+        // Epoch-based high-resolution timestamp survives the page navigation.
+        const startEpochMs = performance.timeOrigin + performance.now();
+        const active = JSON.parse(sessionStorage.getItem("f1-duel-active"));
+        active.startEpochMs = startEpochMs;
+        sessionStorage.setItem("f1-duel-active", JSON.stringify(active));
+      }
+
+      if (elapsedSec >= LIGHTS_OUT_CUE + LAUNCH_DELAY_SEC) {
+        window.location.href = "index2.html";
+        return;
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    requestAnimationFrame(step);
   });
 })();

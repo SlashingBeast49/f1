@@ -7,6 +7,7 @@
   try { active = JSON.parse(sessionStorage.getItem("f1-duel-active") || "null"); } catch (_) {}
 
   if (!active || !active.startEpochMs) {
+    if (window.F1Sound) window.F1Sound.initToggleButtons();
     $("race-status").textContent = "NO ACTIVE RACE";
     $("timing-state").textContent = "SET UP A RACE FIRST";
     $("record-p1").disabled = true;
@@ -25,6 +26,18 @@
   let p1Total = 0;
   let p2Total = 0;
   let finalElapsed = 0;
+
+  const bgAudio = window.F1Sound
+    ? window.F1Sound.create("../sounds/bg.mp3.mpeg", { loop: true, volume: 0.55 })
+    : null;
+
+  if (window.F1Sound) {
+    window.F1Sound.initToggleButtons(() => {
+      if (!finished && bgAudio) {
+        window.F1Sound.playWithUnlock(bgAudio, { canResume: () => !finished });
+      }
+    });
+  }
 
   $("driver-one").textContent = active.player1;
   $("driver-two").textContent = active.player2;
@@ -127,6 +140,10 @@
   function finish() {
     finished = true;
     cancelAnimationFrame(frame);
+    if (bgAudio) {
+      bgAudio.pause();
+      bgAudio.currentTime = 0;
+    }
     p1Total = p1Laps[p1Laps.length - 1].total;
     p2Total = p2Laps[p2Laps.length - 1].total;
     finalElapsed = Math.max(p1Total, p2Total);
@@ -225,6 +242,16 @@
   });
 
   renderLaps();
-  if (p1Laps.length >= totalLaps && p2Laps.length >= totalLaps) finish();
-  else tick();
+  if (p1Laps.length >= totalLaps && p2Laps.length >= totalLaps) {
+    finish();
+  } else {
+    if (window.F1Sound && bgAudio) {
+      window.F1Sound.playWithUnlock(bgAudio, { canResume: () => !finished });
+    }
+    tick();
+  }
+
+  window.addEventListener("pagehide", () => {
+    if (bgAudio) bgAudio.pause();
+  });
 })();

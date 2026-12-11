@@ -3,6 +3,21 @@
   if (!body) return;
   const $ = id => document.getElementById(id);
   let championship = { players: [], races: [] };
+  const victoryAudio = window.F1Sound
+    ? window.F1Sound.create("../sounds/scratchonix-victory-chime-366449.mp3.mpeg", { loop: false, volume: 0.85 })
+    : null;
+
+  if (window.F1Sound) {
+    window.F1Sound.initToggleButtons(() => {
+      if (victoryAudio) {
+        victoryAudio.currentTime = 0;
+        window.F1Sound.playWithUnlock(victoryAudio);
+      }
+    });
+    if (victoryAudio) {
+      window.F1Sound.playWithUnlock(victoryAudio);
+    }
+  }
   const fmt = ms => ms == null ? "—" : `${String(Math.floor(ms/60000)).padStart(2,"0")}:${String(Math.floor(ms/1000)%60).padStart(2,"0")}.${String(Math.floor(ms%1000)).padStart(3,"0")}`;
   const safeDate = value => { const d = new Date(value); return Number.isNaN(d.getTime()) ? "Unknown date" : d.toLocaleString(undefined,{day:"numeric",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit"}); };
   function render() {
