@@ -1,10 +1,53 @@
-/* Interactive F1 Poster Studio controller + QR access + High-Res PNG Export */
+/* Interactive F1 Poster Studio controller + Custom Poster Generator + QR access + High-Res PNG Export */
 (() => {
   const data = window.F1PosterData;
   if (!data) return;
   const $ = id => document.getElementById(id);
 
+  const DUMMY_CARS = {
+    red: {
+      id: "red",
+      name: "CRIMSON RED F1",
+      tag: "SPEC-R01 · TWIN-TURBO V6",
+      accent: "#dc143c",
+      secondary: "#facc15",
+      image: "assets/dummy-car-red.svg"
+    },
+    turquoise: {
+      id: "turquoise",
+      name: "TURQUOISE BLUE F1",
+      tag: "SPEC-T02 · AERO HYBRID",
+      accent: "#00d2be",
+      secondary: "#38f2e0",
+      image: "assets/dummy-car-turquoise.svg"
+    }
+  };
+
+  // Default custom driver silhouette SVG data URL so custom mode works cleanly before/without driver upload
+  const DEFAULT_CUSTOM_DRIVER_SVG = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500" width="400" height="500">
+    <defs>
+      <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#1f242d"/>
+        <stop offset="100%" stop-color="#0b0d12"/>
+      </linearGradient>
+    </defs>
+    <rect width="400" height="500" fill="url(#g)"/>
+    <circle cx="200" cy="175" r="76" fill="#2d3442" stroke="#475569" stroke-width="3"/>
+    <path d="M136 168 L264 168 L254 198 L146 198 Z" fill="#090d16"/>
+    <path d="M72 470 C80 340, 130 295, 200 295 C270 295, 320 340, 328 470 Z" fill="#252c38" stroke="#475569" stroke-width="3"/>
+  </svg>`)}`;
+
+  const DEFAULT_CUSTOM_LOGO_SVG = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 60" width="220" height="60">
+    <rect x="2" y="6" width="54" height="48" rx="4" fill="#dc143c"/>
+    <text x="29" y="39" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-style="italic" font-size="24" fill="#ffffff">F1</text>
+    <text x="70" y="38" font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#ffffff" letter-spacing="2">CUSTOM</text>
+  </svg>`)}`;
+
+  const urlParams = new URLSearchParams(window.location.search);
+  const initialMode = urlParams.get("mode") === "custom" ? "custom" : "official";
+
   const state = {
+    mode: initialMode,
     teamId: "ferrari",
     driverId: "leclerc",
     bgId: "carbon-grid",
@@ -13,14 +56,51 @@
     showLogo: true,
     showDriver: true,
     showCar: true,
-    tagline: "LAS VEGAS GRAND PRIX EDITION"
+    tagline: "LAS VEGAS GRAND PRIX EDITION",
+    custom: {
+      dummyKey: "red",
+      uploadedCarUrl: null,
+      uploadedDriverUrl: null,
+      uploadedLogoUrl: null,
+      driverName: "CUSTOM RACER",
+      driverNumber: "07",
+      teamLabel: "APEX CUSTOM RACING · GP-26",
+      accent: "#dc143c"
+    }
   };
 
   function getTeam() {
+    if (state.mode === "custom") {
+      const dummy = DUMMY_CARS[state.custom.dummyKey] || DUMMY_CARS.red;
+      return {
+        id: "custom",
+        code: "CST",
+        name: state.custom.teamLabel.trim() || "APEX CUSTOM RACING",
+        shortName: "CUSTOM",
+        accent: state.custom.accent || dummy.accent,
+        secondary: dummy.secondary,
+        chassis: dummy.name,
+        powerUnit: dummy.tag,
+        base: "CUSTOM PADDOCK",
+        logoUrl: state.custom.uploadedLogoUrl || DEFAULT_CUSTOM_LOGO_SVG,
+        exportLogoUrl: state.custom.uploadedLogoUrl || DEFAULT_CUSTOM_LOGO_SVG,
+        logoNeedsLightBadge: false,
+        carImage: state.custom.uploadedCarUrl || dummy.image
+      };
+    }
     return data.teams.find(t => t.id === state.teamId) || data.teams[0];
   }
 
   function getDriver(team) {
+    if (state.mode === "custom") {
+      return {
+        id: "custom-driver",
+        name: state.custom.driverName.trim() || "CUSTOM RACER",
+        number: (state.custom.driverNumber.trim() || "07").replace(/^#/, ""),
+        nationality: "FIA",
+        image: state.custom.uploadedDriverUrl || DEFAULT_CUSTOM_DRIVER_SVG
+      };
+    }
     return team.drivers.find(d => d.id === state.driverId) || team.drivers[0];
   }
 
@@ -35,6 +115,24 @@
     const lCode = state.layout === "editorial" ? "L1" : state.layout === "split" ? "L2" : "L3";
     const rCode = state.ratio === "poster" ? "34" : "916";
     return `F1P-${team.code}-${driver.number}-${bg.code}-${lCode}-${rCode}`;
+  }
+
+  function setMode(newMode) {
+    state.mode = newMode === "custom" ? "custom" : "official";
+    const isCustom = state.mode === "custom";
+
+    $("mode-official-btn").classList.toggle("active", !isCustom);
+    $("mode-official-btn").setAttribute("aria-selected", String(!isCustom));
+    $("mode-custom-btn").classList.toggle("active", isCustom);
+    $("mode-custom-btn").setAttribute("aria-selected", String(isCustom));
+
+    $("side-mode-official").classList.toggle("active", !isCustom);
+    $("side-mode-custom").classList.toggle("active", isCustom);
+
+    $("official-controls-group").hidden = isCustom;
+    $("custom-controls-group").hidden = !isCustom;
+
+    renderPoster();
   }
 
   function renderQR(urlText) {
@@ -88,7 +186,7 @@
   }
 
   function renderDriverButtons() {
-    const team = getTeam();
+    const team = data.teams.find(t => t.id === state.teamId) || data.teams[0];
     const host = $("driver-grid");
     host.innerHTML = "";
     team.drivers.forEach(driver => {
@@ -150,13 +248,15 @@
     logoWrap.hidden = !state.showLogo;
     logoWrap.className = `poster-logo-wrap${team.logoNeedsLightBadge ? " badge-light" : ""}`;
     const logoImg = $("poster-logo-img");
-    logoImg.alt = `${team.name} official logo`;
+    logoImg.alt = `${team.name} logo`;
     logoImg.src = team.logoUrl;
     logoImg.onerror = () => {
       if (logoImg.src !== team.exportLogoUrl) logoImg.src = team.exportLogoUrl;
     };
 
-    $("poster-team-kicker").textContent = `${team.name} · ${team.chassis}`;
+    $("poster-team-kicker").textContent = state.mode === "custom"
+      ? team.name
+      : `${team.name} · ${team.chassis}`;
     $("poster-driver-number").textContent = `#${driver.number}`;
 
     const driverCard = $("poster-driver-card");
@@ -167,8 +267,10 @@
     const carCard = $("poster-car-card");
     carCard.hidden = !state.showCar;
     $("poster-car-img").src = team.carImage;
-    $("poster-car-img").alt = `${team.name} ${team.chassis} Formula 1 car`;
-    $("poster-car-tag").textContent = `${team.chassis} · ${team.powerUnit}`;
+    $("poster-car-img").alt = `${team.name} Formula 1 car`;
+    $("poster-car-tag").textContent = state.mode === "custom" && state.custom.uploadedCarUrl
+      ? "CUSTOM UPLOAD · BESPOKE SPEC"
+      : `${team.chassis} · ${team.powerUnit}`;
 
     $("poster-driver-name").textContent = driver.name;
     $("poster-tagline").textContent = state.tagline.trim() || "FORMULA 1 STUDIO EDITION";
@@ -215,7 +317,9 @@
   function loadCorsImage(url) {
     return new Promise((resolve, reject) => {
       const img = new Image();
-      img.crossOrigin = "anonymous";
+      if (!url.startsWith("data:") && !url.startsWith("blob:")) {
+        img.crossOrigin = "anonymous";
+      }
       img.onload = () => resolve(img);
       img.onerror = () => reject(new Error("Image load failed"));
       img.src = url;
@@ -297,7 +401,7 @@
 
     const pad = 68;
 
-    // Load CORS-safe images in parallel
+    // Load images in parallel
     const [logoImg, driverImg, carImg] = await Promise.all([
       state.showLogo ? loadCorsImage(team.exportLogoUrl || team.logoUrl).catch(() => null) : Promise.resolve(null),
       state.showDriver ? loadCorsImage(driver.image).catch(() => null) : Promise.resolve(null),
@@ -320,7 +424,8 @@
     }
     ctx.fillStyle = "rgba(255,255,255,0.78)";
     ctx.font = "700 22px 'JetBrains Mono', monospace";
-    ctx.fillText(`${team.name.toUpperCase()} · ${team.chassis}`, pad, pad + 124);
+    const kickerText = state.mode === "custom" ? team.name.toUpperCase() : `${team.name.toUpperCase()} · ${team.chassis}`;
+    ctx.fillText(kickerText, pad, pad + 124);
 
     ctx.save();
     ctx.fillStyle = team.accent;
@@ -385,13 +490,16 @@
       ctx.strokeRect(cRect.x, cRect.y, cRect.w, cRect.h);
 
       // Car tag
+      const tagLabel = state.mode === "custom" && state.custom.uploadedCarUrl
+        ? "CUSTOM UPLOAD · BESPOKE SPEC"
+        : `${team.chassis} · ${team.powerUnit}`;
       ctx.fillStyle = "rgba(8,8,8,0.88)";
-      ctx.fillRect(cRect.x + 18, cRect.y + cRect.h - 54, 320, 36);
+      ctx.fillRect(cRect.x + 18, cRect.y + cRect.h - 54, 380, 36);
       ctx.fillStyle = team.accent;
       ctx.fillRect(cRect.x + 18, cRect.y + cRect.h - 54, 7, 36);
       ctx.fillStyle = "#ffffff";
       ctx.font = "700 20px 'JetBrains Mono', monospace";
-      ctx.fillText(`${team.chassis} · ${team.powerUnit}`, cRect.x + 36, cRect.y + cRect.h - 29);
+      ctx.fillText(tagLabel, cRect.x + 36, cRect.y + cRect.h - 29);
     }
 
     // Poster footer
@@ -435,7 +543,90 @@
     }, "image/png");
   }
 
-  // Event bindings
+  // Mode toggle event bindings
+  $("mode-official-btn").addEventListener("click", () => setMode("official"));
+  $("mode-custom-btn").addEventListener("click", () => setMode("custom"));
+  $("side-mode-official").addEventListener("click", () => setMode("official"));
+  $("side-mode-custom").addEventListener("click", () => setMode("custom"));
+
+  // Custom dummy car preset bindings
+  function selectDummyCar(key) {
+    state.custom.dummyKey = key;
+    state.custom.uploadedCarUrl = null;
+    $("dummy-red-btn").classList.toggle("active", key === "red");
+    $("dummy-turquoise-btn").classList.toggle("active", key === "turquoise");
+    const dummy = DUMMY_CARS[key];
+    if (dummy) {
+      state.custom.accent = dummy.accent;
+      $("custom-accent-input").value = dummy.accent;
+      $("custom-accent-hex").textContent = dummy.accent.toUpperCase();
+    }
+    renderPoster();
+  }
+
+  $("dummy-red-btn").addEventListener("click", () => selectDummyCar("red"));
+  $("dummy-turquoise-btn").addEventListener("click", () => selectDummyCar("turquoise"));
+
+  function readFileAsDataURL(file, callback) {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = e => callback(e.target.result);
+    reader.readAsDataURL(file);
+  }
+
+  $("custom-car-upload").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    readFileAsDataURL(file, dataUrl => {
+      state.custom.uploadedCarUrl = dataUrl;
+      $("dummy-red-btn").classList.remove("active");
+      $("dummy-turquoise-btn").classList.remove("active");
+      renderPoster();
+    });
+  });
+
+  $("clear-car-upload-btn").addEventListener("click", () => {
+    $("custom-car-upload").value = "";
+    selectDummyCar(state.custom.dummyKey || "red");
+  });
+
+  $("custom-driver-upload").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    readFileAsDataURL(file, dataUrl => {
+      state.custom.uploadedDriverUrl = dataUrl;
+      renderPoster();
+    });
+  });
+
+  $("custom-logo-upload").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    readFileAsDataURL(file, dataUrl => {
+      state.custom.uploadedLogoUrl = dataUrl;
+      renderPoster();
+    });
+  });
+
+  $("custom-driver-input").addEventListener("input", e => {
+    state.custom.driverName = e.target.value;
+    renderPoster();
+  });
+
+  $("custom-number-input").addEventListener("input", e => {
+    state.custom.driverNumber = e.target.value;
+    renderPoster();
+  });
+
+  $("custom-team-input").addEventListener("input", e => {
+    state.custom.teamLabel = e.target.value;
+    renderPoster();
+  });
+
+  $("custom-accent-input").addEventListener("input", e => {
+    state.custom.accent = e.target.value;
+    $("custom-accent-hex").textContent = e.target.value.toUpperCase();
+    renderPoster();
+  });
+
+  // Shared studio event bindings
   $("layout-select").addEventListener("change", e => { state.layout = e.target.value; renderPoster(); });
   $("ratio-select").addEventListener("change", e => { state.ratio = e.target.value; renderPoster(); });
   $("tagline-input").addEventListener("input", e => { state.tagline = e.target.value; renderPoster(); });
@@ -453,15 +644,24 @@
   });
 
   $("randomize-btn").addEventListener("click", () => {
-    const team = data.teams[Math.floor(Math.random() * data.teams.length)];
-    const driver = team.drivers[Math.floor(Math.random() * team.drivers.length)];
     const bg = data.backgrounds[Math.floor(Math.random() * data.backgrounds.length)];
     const layouts = ["editorial", "split", "hero-car"];
-    state.teamId = team.id;
-    state.driverId = driver.id;
     state.bgId = bg.id;
     state.layout = layouts[Math.floor(Math.random() * layouts.length)];
     $("layout-select").value = state.layout;
+
+    if (state.mode === "custom") {
+      const dummyKeys = Object.keys(DUMMY_CARS);
+      const pick = dummyKeys[Math.floor(Math.random() * dummyKeys.length)];
+      selectDummyCar(pick);
+      renderBackgroundButtons();
+      return;
+    }
+
+    const team = data.teams[Math.floor(Math.random() * data.teams.length)];
+    const driver = team.drivers[Math.floor(Math.random() * team.drivers.length)];
+    state.teamId = team.id;
+    state.driverId = driver.id;
     renderAll();
   });
 
@@ -503,4 +703,5 @@
 
   renderAll();
   renderSources();
+  setMode(state.mode);
 })();

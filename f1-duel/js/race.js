@@ -30,6 +30,9 @@
   const bgAudio = window.F1Sound
     ? window.F1Sound.create("../sounds/bg.mp3.mpeg", { loop: true, volume: 0.55 })
     : null;
+  const victoryAudio = window.F1Sound
+    ? window.F1Sound.create("../sounds/scratchonix-victory-chime-366449.mp3.mpeg", { volume: 0.9 })
+    : null;
 
   if (window.F1Sound) {
     window.F1Sound.initToggleButtons(() => {
@@ -155,6 +158,29 @@
     $("finish-panel").hidden = false;
     $("finish-total").textContent = format(finalElapsed);
 
+    // Announce the overall winner as soon as both drivers complete the race.
+    const winnerPopup = $("winner-popup");
+    const winnerTitle = $("winner-title");
+    const winnerKicker = $("winner-kicker");
+    const winnerDetail = $("winner-detail");
+    if (p1Total === p2Total) {
+      winnerKicker.textContent = "PHOTO FINISH";
+      winnerTitle.textContent = "IT'S A TIE!";
+      winnerDetail.textContent = `${active.player1} and ${active.player2} finish on the same total time · ${format(p1Total)}`;
+    } else {
+      const winner = p1Total < p2Total ? active.player1 : active.player2;
+      const winningTime = Math.min(p1Total, p2Total);
+      const margin = Math.abs(p1Total - p2Total);
+      winnerKicker.textContent = "RACE WINNER";
+      winnerTitle.textContent = winner;
+      winnerDetail.textContent = `Takes the victory by ${format(margin)} · Winning time ${format(winningTime)}`;
+    }
+    winnerPopup.hidden = false;
+    if (victoryAudio && window.F1Sound && !window.F1Sound.isMuted()) {
+      victoryAudio.currentTime = 0;
+      window.F1Sound.playWithUnlock(victoryAudio, { canResume: () => finished });
+    }
+
     const p1Best = Math.min(...p1Laps.map(l => l.split));
     const p2Best = Math.min(...p2Laps.map(l => l.split));
     const splits = $("finish-splits");
@@ -191,6 +217,10 @@
 
   $("record-p1").addEventListener("click", () => recordPlayerLap("p1"));
   $("record-p2").addEventListener("click", () => recordPlayerLap("p2"));
+  $("winner-continue").addEventListener("click", () => {
+    $("winner-popup").hidden = true;
+    $("declare-results").focus();
+  });
 
   $("declare-results").addEventListener("click", async () => {
     if (!finished) return;

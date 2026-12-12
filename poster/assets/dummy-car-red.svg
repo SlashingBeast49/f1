@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 540" width="960" height="540">
+  <defs>
+    <linearGradient id="bgRed" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1a0408"/>
+      <stop offset="55%" stop-color="#0d0d10"/>
+      <stop offset="100%" stop-color="#2b070e"/>
+    </linearGradient>
+    <radialGradient id="glowRed" cx="52%" cy="55%" r="55%">
+      <stop offset="0%" stop-color="#dc143c" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#dc143c" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="chassisRed" x1="0" y1="0" x2="1" y2="0.3">
+      <stop offset="0%" stop-color="#ff2a55"/>
+      <stop offset="45%" stop-color="#dc143c"/>
+      <stop offset="100%" stop-color="#8a0922"/>
+    </linearGradient>
+    <linearGradient id="carbon" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#2a2a30"/>
+      <stop offset="100%" stop-color="#0f0f12"/>
+    </linearGradient>
+    <radialGradient id="tyre" cx="50%" cy="50%" r="50%">
+      <stop offset="55%" stop-color="#151518"/>
+      <stop offset="82%" stop-color="#242429"/>
+      <stop offset="100%" stop-color="#0a0a0c"/>
+    </radialGradient>
+  </defs>
+  <rect width="960" height="540" fill="url(#bgRed)"/>
+  <rect width="960" height="540" fill="url(#glowRed)"/>
+  <g stroke="#dc143c" stroke-opacity="0.28" stroke-width="2">
+    <line x1="40" y1="130" x2="360" y2="130"/>
+    <line x1="110" y1="165" x2="520" y2="165"/>
+    <line x1="580" y1="115" x2="910" y2="115"/>
+    <line x1="650" y1="445" x2="930" y2="445"/>
+  </g>
+  <rect x="0" y="405" width="960" height="135" fill="#0b0b0e"/>
+  <line x1="0" y1="405" x2="960" y2="405" stroke="#dc143c" stroke-width="4"/>
+  <g fill="#ffffff" fill-opacity="0.85">
+    <rect x="40" y="403" width="45" height="6"/><rect x="130" y="403" width="45" height="6"/>
+    <rect x="220" y="403" width="45" height="6"/><rect x="310" y="403" width="45" height="6"/>
+    <rect x="400" y="403" width="45" height="6"/><rect x="490" y="403" width="45" height="6"/>
+    <rect x="580" y="403" width="45" height="6"/><rect x="670" y="403" width="45" height="6"/>
+    <rect x="760" y="403" width="45" height="6"/><rect x="850" y="403" width="45" height="6"/>
+  </g>
+  <ellipse cx="485" cy="402" rx="375" ry="18" fill="#000000" fill-opacity="0.82"/>
+  <path d="M135 215 L210 215 L225 290 L155 290 Z" fill="url(#carbon)" stroke="#ff4d6d" stroke-width="1.5"/>
+  <rect x="128" y="205" width="88" height="14" rx="3" fill="url(#chassisRed)"/>
+  <rect x="134" y="224" width="76" height="8" rx="2" fill="#facc15"/>
+  <path d="M210 250 L370 215 L445 245 L535 275 L790 325 L825 352 L195 355 Z" fill="url(#chassisRed)"/>
+  <path d="M255 278 L545 296 L760 334 L750 344 L245 318 Z" fill="#facc15" fill-opacity="0.9"/>
+  <path d="M265 342 L670 345 L690 366 L230 366 Z" fill="url(#carbon)"/>
+  <path d="M360 292 C430 282, 515 295, 575 335 L330 342 Z" fill="#b80d2f"/>
+  <path d="M445 246 C485 218, 545 224, 575 266 L555 272 C530 238, 485 234, 452 256 Z" fill="#18181b" stroke="#ff4d6d" stroke-width="1.5"/>
+  <circle cx="496" cy="245" r="18" fill="#facc15" stroke="#111" stroke-width="2"/>
+  <path d="M486 241 L512 243 L510 250 L486 248 Z" fill="#111827"/>
+  <path d="M745 344 L865 356 L855 372 L725 368 Z" fill="url(#carbon)" stroke="#dc143c" stroke-width="1.5"/>
+  <path d="M775 338 L858 349 L854 356 L770 346 Z" fill="url(#chassisRed)"/>
+  <g transform="translate(245, 345)">
+    <circle r="62" fill="url(#tyre)" stroke="#2e2e34" stroke-width="3"/>
+    <circle r="50" fill="none" stroke="#dc143c" stroke-width="4" stroke-dasharray="60 18"/>
+    <circle r="33" fill="#16161a" stroke="#52525b" stroke-width="2"/>
+    <circle r="11" fill="#dc143c"/>
+  </g>
+  <g transform="translate(695, 348)">
+    <circle r="59" fill="url(#tyre)" stroke="#2e2e34" stroke-width="3"/>
+    <circle r="47" fill="none" stroke="#dc143c" stroke-width="4" stroke-dasharray="56 16"/>
+    <circle r="31" fill="#16161a" stroke="#52525b" stroke-width="2"/>
+    <circle r="10" fill="#dc143c"/>
+  </g>
+</svg>

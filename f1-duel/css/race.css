@@ -77,3 +77,19 @@ table{width:100%;border-collapse:collapse;text-align:left}
   .lap-section thead th,.lap-section tbody td{padding:10px 10px}
   .results-modal{padding:27px 22px}
 }
+
+
+/* Winner announcement overlay */
+.winner-backdrop{position:fixed;inset:0;z-index:100;background:rgba(0,0,0,.84);backdrop-filter:blur(8px);display:grid;place-items:center;padding:20px;animation:winner-backdrop-in .25s ease both}
+.winner-backdrop[hidden]{display:none}
+.winner-modal{width:min(480px,100%);padding:0 30px 30px;text-align:center;border:1px solid rgba(220,20,60,.55);box-shadow:0 24px 90px #000b,0 0 50px rgba(220,20,60,.16);animation:winner-modal-in .45s cubic-bezier(.2,.8,.2,1) both}
+.winner-modal>.card-stripe{margin:0 -30px 28px;width:calc(100% + 60px)}
+.winner-modal .eyebrow{margin:0;color:var(--muted);letter-spacing:2.4px}
+.winner-trophy{font-size:54px;line-height:1;margin:22px 0 15px;filter:drop-shadow(0 0 18px rgba(255,190,65,.28))}
+.winner-kicker{font-family:var(--font-display);font-size:11px;font-weight:800;letter-spacing:3px;color:#f2c14e;margin:0 0 5px}
+.winner-modal h2{font-family:var(--font-display);font-size:clamp(32px,8vw,52px);font-weight:800;font-style:italic;line-height:1.05;overflow-wrap:anywhere;color:#fff;margin:0;text-shadow:0 0 24px rgba(220,20,60,.35)}
+.winner-detail{color:var(--muted);font-size:13px;margin:13px 0 25px}
+.winner-continue{width:100%;min-height:52px}
+@keyframes winner-backdrop-in{from{opacity:0}to{opacity:1}}
+@keyframes winner-modal-in{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:600px){.winner-modal{padding:0 22px 24px}.winner-modal>.card-stripe{margin-left:-22px;width:calc(100% + 44px)}}

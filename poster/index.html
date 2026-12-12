@@ -58,7 +58,10 @@
       <section class="panel stage-panel" aria-label="Live poster preview">
         <div class="card-stripe"></div>
         <div class="stage-toolbar">
-          <span class="section-kicker">LIVE POSTER CANVAS</span>
+          <div class="mode-switcher" role="tablist" aria-label="Poster generator mode">
+            <button class="mode-tab active" id="mode-official-btn" type="button" role="tab" aria-selected="true">01 · OFFICIAL LINEUP</button>
+            <button class="mode-tab" id="mode-custom-btn" type="button" role="tab" aria-selected="false">02 · CUSTOM POSTER</button>
+          </div>
           <span class="poster-code-pill">CODE: <strong id="poster-code-value">F1P-FER-16-BG1-L1-34</strong></span>
         </div>
 
@@ -115,15 +118,108 @@
         <div class="card-stripe"></div>
         <div class="studio-controls">
           <div class="control-block">
-            <div class="section-kicker">01 / CONSTRUCTOR</div>
-            <h2>Select Formula 1 Team</h2>
-            <div class="team-grid" id="team-grid"></div>
+            <div class="section-kicker">GENERATOR MODE</div>
+            <h2>Choose Poster Studio Option</h2>
+            <div class="field-row">
+              <button class="choice-btn active" id="side-mode-official" type="button">
+                <span class="team-swatch" style="background:#dc143c"></span>
+                <span class="choice-meta">
+                  <small>OPTION 01</small>
+                  <strong>Official Teams</strong>
+                </span>
+              </button>
+              <button class="choice-btn" id="side-mode-custom" type="button">
+                <span class="team-swatch" style="background:#00d2be"></span>
+                <span class="choice-meta">
+                  <small>OPTION 02</small>
+                  <strong>Custom Poster</strong>
+                </span>
+              </button>
+            </div>
           </div>
 
-          <div class="control-block">
-            <div class="section-kicker">02 / DRIVER LINEUP</div>
-            <h2>Select Team Driver</h2>
-            <div class="team-grid" id="driver-grid"></div>
+          <!-- Official Lineup Controls -->
+          <div id="official-controls-group" class="mode-group">
+            <div class="control-block">
+              <div class="section-kicker">01 / CONSTRUCTOR</div>
+              <h2>Select Formula 1 Team</h2>
+              <div class="team-grid" id="team-grid"></div>
+            </div>
+
+            <div class="control-block" style="margin-top:20px">
+              <div class="section-kicker">02 / DRIVER LINEUP</div>
+              <h2>Select Team Driver</h2>
+              <div class="team-grid" id="driver-grid"></div>
+            </div>
+          </div>
+
+          <!-- Custom Poster Generator Controls -->
+          <div id="custom-controls-group" class="mode-group" hidden>
+            <div class="control-block">
+              <div class="section-kicker">01 / CUSTOM CAR &amp; DUMMY PRESETS</div>
+              <h2>Select Dummy Car or Upload Car Image</h2>
+              <div class="dummy-car-grid" id="dummy-car-grid">
+                <button class="dummy-car-card active" id="dummy-red-btn" type="button" data-dummy="red">
+                  <img src="assets/dummy-car-red.svg" alt="Dummy Red F1 Car">
+                  <span class="dummy-car-meta">
+                    <small>DUMMY PRESET 01</small>
+                    <strong>Crimson Red F1</strong>
+                  </span>
+                </button>
+                <button class="dummy-car-card" id="dummy-turquoise-btn" type="button" data-dummy="turquoise">
+                  <img src="assets/dummy-car-turquoise.svg" alt="Dummy Turquoise Blue F1 Car">
+                  <span class="dummy-car-meta">
+                    <small>DUMMY PRESET 02</small>
+                    <strong>Turquoise Blue F1</strong>
+                  </span>
+                </button>
+              </div>
+              <div class="upload-row" style="margin-top:10px">
+                <label class="upload-btn" for="custom-car-upload">
+                  <span>↑ UPLOAD CAR IMAGE</span>
+                  <input id="custom-car-upload" type="file" accept="image/*">
+                </label>
+                <button class="btn btn-secondary" id="clear-car-upload-btn" type="button" style="min-height:38px;padding:0 12px;font-size:11px">RESET</button>
+              </div>
+            </div>
+
+            <div class="control-block" style="margin-top:20px">
+              <div class="section-kicker">02 / CUSTOM DRIVER &amp; TEAM PHOTO</div>
+              <h2>Upload Driver Portrait &amp; Team Badge</h2>
+              <div class="field-row">
+                <label class="upload-btn" for="custom-driver-upload">
+                  <span>↑ UPLOAD DRIVER PHOTO</span>
+                  <input id="custom-driver-upload" type="file" accept="image/*">
+                </label>
+                <label class="upload-btn" for="custom-logo-upload">
+                  <span>↑ UPLOAD TEAM LOGO</span>
+                  <input id="custom-logo-upload" type="file" accept="image/*">
+                </label>
+              </div>
+              <div class="field-row" style="margin-top:10px">
+                <div>
+                  <label class="field-label" for="custom-driver-input">DRIVER / TITLE NAME</label>
+                  <input id="custom-driver-input" type="text" maxlength="28" value="CUSTOM RACER" placeholder="Driver or hero title">
+                </div>
+                <div>
+                  <label class="field-label" for="custom-number-input">CAR NUMBER</label>
+                  <input id="custom-number-input" type="text" maxlength="3" value="07" placeholder="07">
+                </div>
+              </div>
+              <div class="field-row" style="margin-top:10px">
+                <div>
+                  <label class="field-label" for="custom-team-input">TEAM / CHASSIS LABEL</label>
+                  <input id="custom-team-input" type="text" maxlength="34" value="APEX CUSTOM RACING · GP-26" placeholder="Team & chassis">
+                </div>
+                <div>
+                  <label class="field-label" for="custom-accent-input">ACCENT LIVERY COLOR</label>
+                  <div class="color-picker-wrap">
+                    <input id="custom-accent-input" type="color" value="#dc143c">
+                    <span id="custom-accent-hex">#DC143C</span>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
           <div class="control-block">

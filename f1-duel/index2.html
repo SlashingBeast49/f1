@@ -13,7 +13,19 @@
     <div class="race-header-center"><span class="status-pill"><i></i> <span id="race-status">RACE LIVE</span></span></div>
     <nav class="header-actions"><a class="nav-link" href="../index.html">Hub <span aria-hidden="true">↗</span></a><button class="sound-toggle" type="button" data-sound-toggle aria-pressed="true" title="Toggle race background audio"><span data-sound-icon aria-hidden="true">🔊</span><span class="sound-label" data-sound-label>SOUND ON</span></button></nav>
   </header>
-  <main class="race-shell">
+
+  <div class="winner-backdrop" id="winner-popup" role="dialog" aria-modal="true" aria-labelledby="winner-title" hidden>
+    <section class="winner-modal panel">
+      <div class="card-stripe"></div>
+      <p class="eyebrow">CHEQUERED FLAG · RACE COMPLETE</p>
+      <div class="winner-trophy" aria-hidden="true">🏆</div>
+      <p class="winner-kicker" id="winner-kicker">RACE WINNER</p>
+      <h2 id="winner-title">—</h2>
+      <p class="winner-detail" id="winner-detail">Takes the victory.</p>
+      <button class="btn btn-primary winner-continue" id="winner-continue" type="button">VIEW RACE RESULTS <span>→</span></button>
+    </section>
+  </div>
+\n  <main class="race-shell">
     <section class="driver-strip panel">
       <div class="driver">
         <span class="driver-tag">P1</span>
