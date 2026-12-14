@@ -421,8 +421,19 @@ input:focus {
 
 .guess-slider {
   width: 100%;
+  height: 36px;
   accent-color: var(--red);
   cursor: pointer;
+}
+
+.guess-slider::-webkit-slider-thumb {
+  width: 26px;
+  height: 26px;
+}
+
+.guess-slider::-moz-range-thumb {
+  width: 26px;
+  height: 26px;
 }
 
 .nudge-row {
@@ -437,6 +448,7 @@ input:focus {
   background: var(--bg-surface);
   color: var(--text-primary);
   border-radius: 3px;
+  min-height: 42px;
   padding: 8px 4px;
   font-family: var(--font-mono);
   font-size: 11px;
@@ -669,14 +681,44 @@ tbody td {
 }
 
 @media (max-width: 640px) {
+  .game-shell {
+    width: calc(100% - 24px);
+    padding: 18px 0 42px;
+  }
+  .score-strip {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .score-pill {
+    min-width: 0;
+    padding: 8px 10px;
+  }
+  .score-pill strong {
+    font-size: 14px;
+  }
+  .controls-body {
+    padding: 16px;
+    gap: 14px;
+  }
   .canvas-hud {
     grid-template-columns: repeat(2, 1fr);
+    padding: 12px;
   }
   .mode-row {
     grid-template-columns: 1fr;
   }
   .nudge-row {
     grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .nudge-btn {
+    min-height: 46px;
+    font-size: 12px;
+  }
+  .history-panel {
+    padding: 16px;
   }
   .site-footer {
     flex-direction: column;

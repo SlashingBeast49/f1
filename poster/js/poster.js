@@ -43,8 +43,68 @@
     <text x="70" y="38" font-family="Arial, sans-serif" font-weight="800" font-size="22" fill="#ffffff" letter-spacing="2">CUSTOM</text>
   </svg>`)}`;
 
+  const PHONE_PRESETS = {
+    "standard-9-16": { label: "Standard 9:16", w: 1080, h: 1920, code: "916", topSafe: 0, bottomSafe: 0 },
+    "iphone": { label: "iPhone 15 / 16 Pro", w: 1179, h: 2556, code: "IPH", topSafe: 170, bottomSafe: 86 },
+    "iphone-max": { label: "iPhone Pro Max", w: 1290, h: 2796, code: "IPM", topSafe: 185, bottomSafe: 92 },
+    "samsung": { label: "Samsung Galaxy S / Ultra", w: 1440, h: 3120, code: "SAM", topSafe: 160, bottomSafe: 80 },
+    "oppo": { label: "OPPO / OnePlus / Realme", w: 1080, h: 2412, code: "OPP", topSafe: 125, bottomSafe: 70 },
+    "xiaomi": { label: "Xiaomi / Redmi / POCO", w: 1220, h: 2712, code: "XIA", topSafe: 140, bottomSafe: 75 },
+    "pixel": { label: "Google Pixel", w: 1080, h: 2424, code: "PXL", topSafe: 125, bottomSafe: 70 },
+    "vivo": { label: "Vivo / iQOO", w: 1260, h: 2800, code: "VIV", topSafe: 140, bottomSafe: 75 }
+  };
+
+  function detectPhoneEnvironment() {
+    const ua = navigator.userAgent || "";
+    const isPhone = /Android|iPhone|iPod|Windows Phone|Mobile/i.test(ua) ||
+      (window.matchMedia && window.matchMedia("(max-width: 768px)").matches);
+
+    let preset = "standard-9-16";
+    if (/iPhone|iPod/i.test(ua)) preset = "iphone";
+    else if (/Samsung|SM-[A-Z0-9]/i.test(ua)) preset = "samsung";
+    else if (/OPPO|CPH\d|PEEM/i.test(ua)) preset = "oppo";
+    else if (/OnePlus|ONEPLUS/i.test(ua)) preset = "oppo";
+    else if (/Xiaomi|Redmi|POCO|Mi \d/i.test(ua)) preset = "xiaomi";
+    else if (/Pixel/i.test(ua)) preset = "pixel";
+    else if (/vivo/i.test(ua)) preset = "vivo";
+
+    return { isPhone, preset };
+  }
+
+  function getPhonePreset() {
+    if (state.phonePreset === "this-device") {
+      const dpr = Math.min(3, Math.max(1, window.devicePixelRatio || 2));
+      const sw = Math.min(window.screen.width || 390, window.screen.height || 844);
+      const sh = Math.max(window.screen.width || 390, window.screen.height || 844);
+      const w = Math.max(720, Math.min(1440, Math.round(sw * dpr)));
+      const h = Math.max(1280, Math.min(3200, Math.round(sh * dpr)));
+      return { label: `This Device (${w}×${h})`, w, h, code: "DEV", topSafe: Math.round(h * 0.05), bottomSafe: Math.round(h * 0.03) };
+    }
+    return PHONE_PRESETS[state.phonePreset] || PHONE_PRESETS["standard-9-16"];
+  }
+
+  const detectedPhone = detectPhoneEnvironment();
   const urlParams = new URLSearchParams(window.location.search);
-  const initialMode = urlParams.get("mode") === "custom" ? "custom" : "official";
+  function getInitialMode() {
+    if (urlParams.has("custom") || urlParams.get("mode") === "custom") return "custom";
+    if (
+      urlParams.has("premade") ||
+      urlParams.has("regular") ||
+      urlParams.has("official") ||
+      urlParams.get("mode") === "official" ||
+      urlParams.get("mode") === "premade" ||
+      urlParams.get("mode") === "regular"
+    ) {
+      return "official";
+    }
+    return "official";
+  }
+  const initialMode = getInitialMode();
+  let qrManuallyEdited = false;
+
+  function getPublicQrUrl(mode) {
+    return `https://thehsiddarth.com/f1/poster/index.html?${mode === "custom" ? "custom" : "premade"}`;
+  }
 
   const state = {
     mode: initialMode,
@@ -52,11 +112,12 @@
     driverId: "leclerc",
     bgId: "carbon-grid",
     layout: "editorial",
-    ratio: "poster",
+    ratio: detectedPhone.isPhone ? "wallpaper" : "poster",
+    phonePreset: detectedPhone.preset,
     showLogo: true,
     showDriver: true,
     showCar: true,
-    tagline: "LAS VEGAS GRAND PRIX EDITION",
+    tagline: "BGS NPS F1 GRAND PRIX EDITION",
     custom: {
       dummyKey: "red",
       uploadedCarUrl: null,
@@ -113,8 +174,26 @@
     const driver = getDriver(team);
     const bg = getBackground();
     const lCode = state.layout === "editorial" ? "L1" : state.layout === "split" ? "L2" : "L3";
-    const rCode = state.ratio === "poster" ? "34" : "916";
+    const rCode = state.ratio === "poster" ? "34" : getPhonePreset().code;
     return `F1P-${team.code}-${driver.number}-${bg.code}-${lCode}-${rCode}`;
+  }
+
+  function syncPhoneControls() {
+    const isWall = state.ratio === "wallpaper";
+    if ($("ratio-select")) $("ratio-select").value = state.ratio;
+    if ($("phone-preset-group")) $("phone-preset-group").hidden = !isWall;
+    if ($("phone-model-select")) $("phone-model-select").value = state.phonePreset;
+    document.querySelectorAll(".phone-chip").forEach(btn => {
+      btn.classList.toggle("active", btn.dataset.phone === state.phonePreset);
+    });
+    if ($("export-status")) {
+      if (isWall) {
+        const preset = getPhonePreset();
+        $("export-status").textContent = `Ready to export ${preset.w}×${preset.h} PNG (${preset.label}).`;
+      } else {
+        $("export-status").textContent = "Ready to export high-resolution 1200×1600 PNG poster.";
+      }
+    }
   }
 
   function setMode(newMode) {
@@ -131,6 +210,12 @@
 
     $("official-controls-group").hidden = isCustom;
     $("custom-controls-group").hidden = !isCustom;
+
+    if (!qrManuallyEdited && $("qr-url-input")) {
+      const nextQrUrl = getPublicQrUrl(state.mode);
+      $("qr-url-input").value = nextQrUrl;
+      renderQR(nextQrUrl);
+    }
 
     renderPoster();
   }
@@ -234,6 +319,23 @@
 
     frame.style.setProperty("--poster-accent", team.accent);
     frame.className = `poster-frame layout-${state.layout}${state.ratio === "wallpaper" ? " ratio-wallpaper" : ""}`;
+    const posterContent = frame.querySelector(".poster-content");
+    if (state.ratio === "wallpaper") {
+      const preset = getPhonePreset();
+      frame.style.aspectRatio = `${preset.w} / ${preset.h}`;
+      if (posterContent) {
+        const topPx = Math.round(22 + (preset.topSafe / preset.h) * 260);
+        const botPx = Math.round(18 + (preset.bottomSafe / preset.h) * 260);
+        posterContent.style.paddingTop = `${topPx}px`;
+        posterContent.style.paddingBottom = `${botPx}px`;
+      }
+    } else {
+      frame.style.aspectRatio = "";
+      if (posterContent) {
+        posterContent.style.paddingTop = "";
+        posterContent.style.paddingBottom = "";
+      }
+    }
 
     const bgLayer = $("poster-bg-layer");
     if (bg.cssBackground === "team-dynamic") {
@@ -336,8 +438,12 @@
     const driver = getDriver(team);
     const bg = getBackground();
     const isWall = state.ratio === "wallpaper";
-    const W = isWall ? 1080 : 1200;
-    const H = isWall ? 1920 : 1600;
+    const preset = isWall ? getPhonePreset() : null;
+    const W = isWall ? preset.w : 1200;
+    const H = isWall ? preset.h : 1600;
+    const sc = isWall ? W / 1080 : 1;
+    const topSafe = isWall ? preset.topSafe : 0;
+    const bottomSafe = isWall ? preset.bottomSafe : 0;
 
     const canvas = document.createElement("canvas");
     canvas.width = W;
@@ -350,7 +456,7 @@
       baseGrad.addColorStop(0, "#2b060f");
       baseGrad.addColorStop(0.55, "#10080c");
       baseGrad.addColorStop(1, "#070709");
-    } else if (bg.id === "vegas-night") {
+    } else if (bg.id === "bgs-nps-f1-night") {
       baseGrad.addColorStop(0, "#070b14");
       baseGrad.addColorStop(0.55, "#120d1b");
       baseGrad.addColorStop(1, "#08080b");
@@ -367,7 +473,7 @@
 
     // Glow radial
     const glow = ctx.createRadialGradient(W * 0.78, H * 0.22, 30, W * 0.78, H * 0.22, W * 0.72);
-    glow.addColorStop(0, bg.id === "vegas-night" ? "rgba(34,211,238,0.22)" : `${team.accent}44`);
+    glow.addColorStop(0, bg.id === "bgs-nps-f1-night" ? "rgba(34,211,238,0.22)" : `${team.accent}44`);
     glow.addColorStop(1, "rgba(0,0,0,0)");
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, W, H);
@@ -397,9 +503,11 @@
 
     // Top accent stripe
     ctx.fillStyle = team.accent;
-    ctx.fillRect(0, 0, W, 16);
+    ctx.fillRect(0, 0, W, Math.round(16 * sc));
 
-    const pad = 68;
+    const pad = Math.round(68 * sc);
+    const padTop = pad + topSafe;
+    const padBottom = bottomSafe;
 
     // Load images in parallel
     const [logoImg, driverImg, carImg] = await Promise.all([
@@ -409,34 +517,34 @@
     ]);
 
     // Header: logo + kicker + driver number
-    let headerBottom = pad + 115;
+    let headerBottom = padTop + Math.round(115 * sc);
     if (state.showLogo) {
       if (logoImg) {
-        const maxLW = 360;
-        const maxLH = 88;
-        const sc = Math.min(maxLW / logoImg.width, maxLH / logoImg.height);
-        ctx.drawImage(logoImg, pad, pad + 6, logoImg.width * sc, logoImg.height * sc);
+        const maxLW = Math.round(360 * sc);
+        const maxLH = Math.round(88 * sc);
+        const logoScale = Math.min(maxLW / logoImg.width, maxLH / logoImg.height);
+        ctx.drawImage(logoImg, pad, padTop + Math.round(6 * sc), logoImg.width * logoScale, logoImg.height * logoScale);
       } else {
         ctx.fillStyle = "#ffffff";
-        ctx.font = "700 42px 'Chakra Petch', sans-serif";
-        ctx.fillText(team.shortName, pad, pad + 52);
+        ctx.font = `700 ${Math.round(42 * sc)}px 'Chakra Petch', sans-serif`;
+        ctx.fillText(team.shortName, pad, padTop + Math.round(52 * sc));
       }
     }
     ctx.fillStyle = "rgba(255,255,255,0.78)";
-    ctx.font = "700 22px 'JetBrains Mono', monospace";
+    ctx.font = `700 ${Math.round(22 * sc)}px 'JetBrains Mono', monospace`;
     const kickerText = state.mode === "custom" ? team.name.toUpperCase() : `${team.name.toUpperCase()} · ${team.chassis}`;
-    ctx.fillText(kickerText, pad, pad + 124);
+    ctx.fillText(kickerText, pad, padTop + Math.round(124 * sc));
 
     ctx.save();
     ctx.fillStyle = team.accent;
-    ctx.font = "italic 700 132px 'Chakra Petch', sans-serif";
+    ctx.font = `italic 700 ${Math.round(132 * sc)}px 'Chakra Petch', sans-serif`;
     ctx.textAlign = "right";
-    ctx.fillText(`#${driver.number}`, W - pad, pad + 106);
+    ctx.fillText(`#${driver.number}`, W - pad, padTop + Math.round(106 * sc));
     ctx.restore();
 
     // Visual stage bounds
-    const stageTop = headerBottom + 44;
-    const stageBottom = H - 230;
+    const stageTop = headerBottom + Math.round(44 * sc);
+    const stageBottom = H - Math.round(230 * sc) - padBottom;
     const stageW = W - pad * 2;
     const stageH = stageBottom - stageTop;
 
@@ -493,37 +601,41 @@
       const tagLabel = state.mode === "custom" && state.custom.uploadedCarUrl
         ? "CUSTOM UPLOAD · BESPOKE SPEC"
         : `${team.chassis} · ${team.powerUnit}`;
+      const tagX = cRect.x + Math.round(18 * sc);
+      const tagY = cRect.y + cRect.h - Math.round(54 * sc);
+      const tagW = Math.min(cRect.w - Math.round(36 * sc), Math.round(380 * sc));
+      const tagH = Math.round(36 * sc);
       ctx.fillStyle = "rgba(8,8,8,0.88)";
-      ctx.fillRect(cRect.x + 18, cRect.y + cRect.h - 54, 380, 36);
+      ctx.fillRect(tagX, tagY, tagW, tagH);
       ctx.fillStyle = team.accent;
-      ctx.fillRect(cRect.x + 18, cRect.y + cRect.h - 54, 7, 36);
+      ctx.fillRect(tagX, tagY, Math.round(7 * sc), tagH);
       ctx.fillStyle = "#ffffff";
-      ctx.font = "700 20px 'JetBrains Mono', monospace";
-      ctx.fillText(tagLabel, cRect.x + 36, cRect.y + cRect.h - 29);
+      ctx.font = `700 ${Math.round(20 * sc)}px 'JetBrains Mono', monospace`;
+      ctx.fillText(tagLabel, tagX + Math.round(18 * sc), tagY + Math.round(25 * sc));
     }
 
     // Poster footer
     ctx.strokeStyle = "rgba(255,255,255,0.25)";
     ctx.lineWidth = 2;
     ctx.beginPath();
-    ctx.moveTo(pad, H - 178);
-    ctx.lineTo(W - pad, H - 178);
+    ctx.moveTo(pad, H - Math.round(178 * sc) - padBottom);
+    ctx.lineTo(W - pad, H - Math.round(178 * sc) - padBottom);
     ctx.stroke();
 
     ctx.fillStyle = "#ffffff";
-    ctx.font = "700 68px 'Chakra Petch', sans-serif";
-    ctx.fillText(driver.name.toUpperCase(), pad, H - 102);
+    ctx.font = `700 ${Math.round(68 * sc)}px 'Chakra Petch', sans-serif`;
+    ctx.fillText(driver.name.toUpperCase(), pad, H - Math.round(102 * sc) - padBottom);
 
     ctx.fillStyle = "rgba(255,255,255,0.76)";
-    ctx.font = "700 23px 'JetBrains Mono', monospace";
-    ctx.fillText((state.tagline.trim() || "FORMULA 1 STUDIO EDITION").toUpperCase(), pad, H - 62);
+    ctx.font = `700 ${Math.round(23 * sc)}px 'JetBrains Mono', monospace`;
+    ctx.fillText((state.tagline.trim() || "FORMULA 1 STUDIO EDITION").toUpperCase(), pad, H - Math.round(62 * sc) - padBottom);
 
     ctx.save();
     ctx.textAlign = "right";
     ctx.fillStyle = "rgba(255,255,255,0.72)";
-    ctx.font = "700 20px 'JetBrains Mono', monospace";
-    ctx.fillText(team.base, W - pad, H - 106);
-    ctx.fillText(computePosterCode(), W - pad, H - 72);
+    ctx.font = `700 ${Math.round(20 * sc)}px 'JetBrains Mono', monospace`;
+    ctx.fillText(team.base, W - pad, H - Math.round(106 * sc) - padBottom);
+    ctx.fillText(computePosterCode(), W - pad, H - Math.round(72 * sc) - padBottom);
     ctx.restore();
 
     canvas.toBlob(blob => {
@@ -628,7 +740,27 @@
 
   // Shared studio event bindings
   $("layout-select").addEventListener("change", e => { state.layout = e.target.value; renderPoster(); });
-  $("ratio-select").addEventListener("change", e => { state.ratio = e.target.value; renderPoster(); });
+  $("ratio-select").addEventListener("change", e => {
+    state.ratio = e.target.value;
+    syncPhoneControls();
+    renderPoster();
+  });
+  if ($("phone-model-select")) {
+    $("phone-model-select").addEventListener("change", e => {
+      state.phonePreset = e.target.value;
+      state.ratio = "wallpaper";
+      syncPhoneControls();
+      renderPoster();
+    });
+  }
+  document.querySelectorAll(".phone-chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      state.phonePreset = btn.dataset.phone;
+      state.ratio = "wallpaper";
+      syncPhoneControls();
+      renderPoster();
+    });
+  });
   $("tagline-input").addEventListener("input", e => { state.tagline = e.target.value; renderPoster(); });
 
   [
@@ -668,18 +800,32 @@
   $("download-poster-btn").addEventListener("click", exportPosterPNG);
   $("print-poster-btn").addEventListener("click", () => window.print());
 
-  // QR Access controls
-  const currentUrl = window.location.href;
-  $("qr-url-input").value = currentUrl;
-  renderQR(currentUrl);
+  document.querySelectorAll("[data-scroll-target]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.dataset.scrollTarget);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  if ($("mobile-random-btn")) {
+    $("mobile-random-btn").addEventListener("click", () => $("randomize-btn").click());
+  }
+  if ($("mobile-export-btn")) {
+    $("mobile-export-btn").addEventListener("click", exportPosterPNG);
+  }
+
+  // QR Access controls — always route to hosted site instead of local file/localhost URLs
+  const PUBLIC_QR_URL = getPublicQrUrl(state.mode);
+  $("qr-url-input").value = PUBLIC_QR_URL;
+  renderQR(PUBLIC_QR_URL);
 
   $("qr-url-input").addEventListener("input", e => {
-    const val = e.target.value.trim() || window.location.href;
+    qrManuallyEdited = true;
+    const val = e.target.value.trim() || getPublicQrUrl(state.mode);
     renderQR(val);
   });
 
   $("copy-qr-link-btn").addEventListener("click", async () => {
-    const val = $("qr-url-input").value.trim() || window.location.href;
+    const val = $("qr-url-input").value.trim() || getPublicQrUrl(state.mode);
     try {
       await navigator.clipboard.writeText(val);
       $("copy-qr-link-btn").textContent = "COPIED ✓";
@@ -701,6 +847,7 @@
     if (e.target === $("qr-modal-backdrop")) $("qr-modal-backdrop").hidden = true;
   });
 
+  syncPhoneControls();
   renderAll();
   renderSources();
   setMode(state.mode);

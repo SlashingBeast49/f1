@@ -493,4 +493,11 @@ document.addEventListener("DOMContentLoaded", () => {
     statusPill.className = "status-pill status-standby";
     showScreen("setup");
   });
+
+  document.querySelectorAll("[data-jump]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.dataset.jump);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
 });

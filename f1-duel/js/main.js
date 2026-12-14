@@ -26,6 +26,25 @@
     });
   }
 
+  const lapInput = document.getElementById("lap-count");
+  const lapPresets = [...document.querySelectorAll("[data-laps]")];
+  function syncLapPresets() {
+    if (!lapInput) return;
+    const current = Number(lapInput.value.trim());
+    lapPresets.forEach((btn) => {
+      btn.classList.toggle("is-active", Number(btn.dataset.laps) === current);
+    });
+  }
+  if (lapInput && lapPresets.length) {
+    lapPresets.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        lapInput.value = btn.dataset.laps;
+        syncLapPresets();
+      });
+    });
+    lapInput.addEventListener("input", syncLapPresets);
+  }
+
   form.addEventListener("submit", event => {
     event.preventDefault();
     if (running) return;

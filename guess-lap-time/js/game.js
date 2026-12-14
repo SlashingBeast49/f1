@@ -4,8 +4,8 @@
   const ctx = canvas.getContext("2d");
   const $ = id => document.getElementById(id);
 
-  // Las Vegas Strip Circuit normalized control points (clockwise/anti-clockwise visual fidelity)
-  // Start/Finish at bottom center -> Turn 1 hairpin -> Koval straight -> Sphere loop -> Sands -> Las Vegas Strip -> Turn 14 chicane
+  // BGS NPS F1 Circuit normalized control points (clockwise/anti-clockwise visual fidelity)
+  // Start/Finish at bottom center -> Turn 1 hairpin -> Koval straight -> Sphere loop -> Sands -> BGS NPS F1 Strip -> Turn 14 chicane
   const CONTROL_POINTS = [
     [0.44, 0.80], // Start/Finish straight entry
     [0.64, 0.80], // Start/Finish line -> Turn 1 braking
@@ -19,7 +19,7 @@
     [0.71, 0.23], // Sphere exit (T8-9)
     [0.63, 0.32], // Sands Avenue (T10)
     [0.49, 0.25], // Sands kink (T11)
-    [0.32, 0.19], // Turn 12 onto Las Vegas Blvd (The Strip)
+    [0.32, 0.19], // Turn 12 onto BGS NPS F1 Blvd (The Strip)
     [0.24, 0.28], // Strip entry DRS
     [0.19, 0.47], // Strip mid (340+ km/h)
     [0.14, 0.66], // Strip end braking zone
@@ -32,7 +32,7 @@
     { name: "T1 HAIRPIN", x: 0.74, y: 0.83 },
     { name: "KOVAL DRS", x: 0.89, y: 0.50 },
     { name: "THE SPHERE", x: 0.79, y: 0.30, isSphere: true },
-    { name: "LAS VEGAS STRIP (DRS)", x: 0.29, y: 0.46 },
+    { name: "BGS NPS F1 STRIP (DRS)", x: 0.29, y: 0.46 },
     { name: "T14 CHICANE", x: 0.13, y: 0.88 },
     { name: "START / FINISH", x: 0.52, y: 0.86 }
   ];
@@ -125,7 +125,7 @@
   }
 
   const TRACK = buildTrackSamples(34);
-  const STORAGE_KEY = "f1-las-vegas-lap-history";
+  const STORAGE_KEY = "f1-bgs-nps-lap-history";
 
   let state = {
     running: false,
@@ -204,7 +204,7 @@
   function renderHistoryTable() {
     const tbody = $("history-body");
     if (!state.history.length) {
-      tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">Complete a flying lap around Las Vegas to record your first prediction.</td></tr>';
+      tbody.innerHTML = '<tr><td colspan="7" class="empty-cell">Complete a flying lap around BGS NPS F1 to record your first prediction.</td></tr>';
       return;
     }
     tbody.innerHTML = "";
@@ -247,7 +247,7 @@
     const H = canvas.height;
     ctx.clearRect(0, 0, W, H);
 
-    // Subtle Vegas night grid
+    // Subtle BGS NPS F1 night grid
     ctx.strokeStyle = "rgba(255,255,255,0.035)";
     ctx.lineWidth = 1;
     for (let x = 0; x < W; x += 48) {
@@ -257,7 +257,7 @@
       ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
     }
 
-    // Vegas Strip ambient glow
+    // BGS NPS F1 ambient glow
     const stripGlow = ctx.createRadialGradient(W * 0.24, H * 0.47, 10, W * 0.24, H * 0.47, 210);
     stripGlow.addColorStop(0, "rgba(220, 20, 60, 0.14)");
     stripGlow.addColorStop(1, "rgba(220, 20, 60, 0)");
@@ -415,7 +415,7 @@
     ctx.fillStyle = "rgba(255,255,255,0.75)";
     ctx.font = "700 12px 'JetBrains Mono', monospace";
     ctx.textAlign = "left";
-    ctx.fillText(`LAS VEGAS NIGHT TELEMETRY · ${Math.round(speedKmh)} KM/H`, 18, 26);
+    ctx.fillText(`BGS NPS F1 NIGHT TELEMETRY · ${Math.round(speedKmh)} KM/H`, 18, 26);
   }
 
   function pickCompound() {

@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/hub.css">
+  <link rel="stylesheet" href="css/mobile.css">
+  <script src="js/mobile.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -18,8 +20,8 @@
     </a>
     <nav class="header-actions" aria-label="Primary experiences">
       <a class="nav-link" href="f1-duel/index.html">F1 Duel <span aria-hidden="true">↗</span></a>
-      <a class="nav-link" href="poster/index.html">Poster Studio <span aria-hidden="true">↗</span></a>
-      <a class="nav-link" href="guess-lap-time/index.html">Las Vegas <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="poster/index.html?premade">Poster Studio <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="guess-lap-time/index.html">BGS NPS F1 <span aria-hidden="true">↗</span></a>
       <a class="nav-link" href="reaction-timer/index.html">Reaction Test <span aria-hidden="true">↗</span></a>
       <a class="nav-link" href="F1-Race-Strategist/index.html">Strategist <span aria-hidden="true">↗</span></a>
       <a class="nav-link" href="f1factss.html">F1 Facts <span aria-hidden="true">↗</span></a>
@@ -34,7 +36,7 @@
         <p class="hero-subtitle">RACE · DESIGN · PREDICT · STRATEGIZE</p>
         <p class="hero-description">
           Six motorsport experiences unified under one dark telemetry grid.
-          Battle head-to-head on the stopwatch, craft bespoke posters, predict Las Vegas lap times,
+          Battle head-to-head on the stopwatch, craft bespoke posters, predict BGS NPS F1 lap times,
           test your lights-out reflexes, command the pit wall, or watch live F1 trivia.
         </p>
       </div>
@@ -50,12 +52,21 @@
             </div>
             <div class="brief-stat">
               <small>IDLE FEED</small>
-              <strong>F1 FACTS</strong>
+              <strong id="brief-idle-status">20S · FACTS</strong>
             </div>
             <div class="brief-stat">
               <small>DISPLAY</small>
               <strong>DARK SPEC</strong>
             </div>
+          </div>
+          <div class="idle-controls-row" aria-label="Idle screensaver options">
+            <span class="idle-controls-label">AUTO F1 FACTS</span>
+            <div class="idle-chip-group" role="group" aria-label="Idle timeout">
+              <button class="idle-chip is-active" type="button" data-idle-ms="20000">20S</button>
+              <button class="idle-chip" type="button" data-idle-ms="45000">45S</button>
+              <button class="idle-chip" type="button" data-idle-ms="0">OFF</button>
+            </div>
+            <a class="idle-launch-link" href="f1factss.html?idle=1">LAUNCH NOW ↗</a>
           </div>
         </div>
       </aside>
@@ -110,8 +121,8 @@
             <strong>3:4 PRINT · QR READY</strong>
           </div>
           <div class="card-actions">
-            <a class="btn btn-primary" href="poster/index.html">OPEN POSTER STUDIO <span aria-hidden="true">→</span></a>
-            <a class="btn btn-secondary" href="poster/index.html?mode=custom">CUSTOM POSTER <span aria-hidden="true">↗</span></a>
+            <a class="btn btn-primary" href="poster/index.html?premade">PREMADE POSTERS <span aria-hidden="true">→</span></a>
+            <a class="btn btn-secondary" href="poster/index.html?custom">CUSTOM POSTER <span aria-hidden="true">↗</span></a>
           </div>
         </div>
       </article>
@@ -121,14 +132,14 @@
         <div class="card-body">
           <div class="card-top">
             <span class="section-kicker">03 / 2D CIRCUIT GAME</span>
-            <span class="mode-pill">LAS VEGAS</span>
+            <span class="mode-pill">BGS NPS F1</span>
           </div>
           <h2>GUESS LAP TIME</h2>
           <p class="card-desc">
-            Watch an F1 car tear through the 2D Las Vegas Strip Circuit under the night lights and predict its exact flying lap time.
+            Watch an F1 car tear through the 2D BGS NPS F1 Circuit under the night lights and predict its exact flying lap time.
           </p>
           <ul class="feature-list">
-            <li>Accurate 2D Las Vegas Strip &amp; Sphere layout</li>
+            <li>Accurate 2D BGS NPS F1 &amp; Sphere layout</li>
             <li>Live speed, DRS &amp; sector telemetry cues</li>
             <li>Precision delta scoring &amp; best accuracy log</li>
           </ul>
@@ -229,19 +240,50 @@
 
   <script>
     (function () {
-      const IDLE_TIMEOUT_MS = 20000;
+      const STORAGE_KEY = 'f1-hub-idle-ms';
+      const statusEl = document.getElementById('brief-idle-status');
+      const chips = [...document.querySelectorAll('[data-idle-ms]')];
+      let idleTimeoutMs = 20000;
       let idleTimer = null;
 
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved !== null && ['0', '20000', '45000'].includes(saved)) {
+          idleTimeoutMs = Number(saved);
+        }
+      } catch (_) {}
+
+      function updateIdleUI() {
+        chips.forEach((chip) => {
+          const val = Number(chip.dataset.idleMs);
+          chip.classList.toggle('is-active', val === idleTimeoutMs);
+        });
+        if (statusEl) {
+          statusEl.textContent = idleTimeoutMs === 0
+            ? 'OFF'
+            : `${Math.round(idleTimeoutMs / 1000)}S · FACTS`;
+        }
+      }
+
       function launchFactsScreensaver() {
-        if (document.visibilityState === 'hidden') return;
+        if (idleTimeoutMs <= 0 || document.visibilityState === 'hidden') return;
         window.location.href = 'f1factss.html?idle=1';
       }
 
       function resetIdleTimer() {
         clearTimeout(idleTimer);
-        if (document.visibilityState === 'hidden') return;
-        idleTimer = setTimeout(launchFactsScreensaver, IDLE_TIMEOUT_MS);
+        if (idleTimeoutMs <= 0 || document.visibilityState === 'hidden') return;
+        idleTimer = setTimeout(launchFactsScreensaver, idleTimeoutMs);
       }
+
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          idleTimeoutMs = Number(chip.dataset.idleMs);
+          try { localStorage.setItem(STORAGE_KEY, String(idleTimeoutMs)); } catch (_) {}
+          updateIdleUI();
+          resetIdleTimer();
+        });
+      });
 
       ['mousemove', 'mousedown', 'pointerdown', 'click', 'keydown', 'scroll', 'wheel', 'touchstart']
         .forEach((evt) => window.addEventListener(evt, resetIdleTimer, { passive: true }));
@@ -254,6 +296,7 @@
         }
       });
 
+      updateIdleUI();
       resetIdleTimer();
     })();
   </script>

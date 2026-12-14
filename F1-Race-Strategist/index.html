@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="../css/mobile.css">
+  <script src="../js/mobile.js" defer></script>
 </head>
 <body>
   <!-- TOP BROADCAST HEADER -->
@@ -21,7 +23,7 @@
       <a class="nav-link" href="../index.html">Hub <span aria-hidden="true">↗</span></a>
       <a class="nav-link" href="../f1-duel/index.html">F1 Duel <span aria-hidden="true">↗</span></a>
       <a class="nav-link" href="../poster/index.html">Poster Studio <span aria-hidden="true">↗</span></a>
-      <a class="nav-link" href="../guess-lap-time/index.html">Las Vegas <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="../guess-lap-time/index.html">BGS NPS F1 <span aria-hidden="true">↗</span></a>
       <a class="nav-link" href="../reaction-timer/index.html">Reaction <span aria-hidden="true">↗</span></a>
       <a class="nav-link" href="../f1factss.html">F1 Facts <span aria-hidden="true">↗</span></a>
     </nav>
@@ -134,6 +136,11 @@
          VIEW 2: LIVE PIT WALL RACE DASHBOARD
          ========================================================= -->
     <section id="race-screen" class="screen">
+      <div class="strategist-mobile-tabs" aria-label="Jump to race section">
+        <button type="button" class="mob-tab-btn" data-jump="circuit-panel-box">TRACK</button>
+        <button type="button" class="mob-tab-btn" data-jump="strategy-panel-box">STRATEGY</button>
+        <button type="button" class="mob-tab-btn" data-jump="log-panel-box">RACE LOG</button>
+      </div>
       <!-- TOP TELEMETRY RIBBON -->
       <div class="telemetry-ribbon">
         <div class="metric-box">
@@ -162,7 +169,7 @@
       <div class="dashboard-grid">
         <!-- LEFT COLUMN: LIVE CIRCUIT & TIMING TOWER -->
         <div class="col-left">
-          <div class="panel circuit-panel">
+          <div class="panel circuit-panel" id="circuit-panel-box">
             <div class="panel-header">
               <span class="accent-bar"></span>
               <h3>CIRCUIT TELEMETRY TRACKER</h3>
@@ -264,7 +271,7 @@
 
         <!-- CENTER COLUMN: PIT WALL STRATEGY CONSOLE -->
         <div class="col-center">
-          <div class="panel strategy-panel">
+          <div class="panel strategy-panel" id="strategy-panel-box">
             <div class="panel-header">
               <span class="accent-bar"></span>
               <h3>STRATEGY CONSOLE</h3>
@@ -344,7 +351,7 @@
 
         <!-- RIGHT COLUMN: RACE CONTROL LOG -->
         <div class="col-right">
-          <div class="panel log-panel">
+          <div class="panel log-panel" id="log-panel-box">
             <div class="panel-header">
               <span class="accent-bar"></span>
               <h3>RACE CONTROL LOG</h3>
@@ -377,6 +384,7 @@
               <span class="accent-bar"></span>
               <h3>FINAL RACE CLASSIFICATION</h3>
             </div>
+            <div class="table-wrap">
             <table class="results-table">
               <thead>
                 <tr>
@@ -392,6 +400,7 @@
                 <!-- Populated dynamically -->
               </tbody>
             </table>
+            </div>
           </div>
 
           <!-- STRATEGY DEBRIEF -->

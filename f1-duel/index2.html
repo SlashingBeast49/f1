@@ -4,8 +4,8 @@
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080808"><title>F1 DUEL — Live Race</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/race.css">
-  <script src="js/theme.js" defer></script><script src="js/sound.js" defer></script><script src="js/database.js" defer></script><script src="js/race.js" defer></script>
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/race.css"><link rel="stylesheet" href="../css/mobile.css">
+  <script src="js/theme.js" defer></script><script src="js/sound.js" defer></script><script src="js/database.js" defer></script><script src="js/race.js" defer></script><script src="../js/mobile.js" defer></script>
 </head>
 <body class="race-page">
   <header class="site-header">
@@ -64,13 +64,16 @@
         <button class="btn btn-primary record-button" id="record-p1" type="button">
           <span class="record-icon">●</span>
           <span class="record-label" id="record-p1-label">P1 LAP</span>
-          <span class="button-hint">F</span>
+          <span class="button-hint" data-desktop-hint="F" data-mobile-hint="TAP">F</span>
         </button>
         <button class="btn btn-secondary record-button record-p2" id="record-p2" type="button">
           <span class="record-icon">●</span>
           <span class="record-label" id="record-p2-label">P2 LAP</span>
-          <span class="button-hint">J</span>
+          <span class="button-hint" data-desktop-hint="J" data-mobile-hint="TAP">J</span>
         </button>
+      </div>
+      <div class="race-quick-actions" id="race-quick-actions">
+        <a class="btn btn-secondary race-reset-link" href="index.html">↺ NEW SETUP</a>
       </div>
 
       <section class="finish-panel" id="finish-panel" hidden>

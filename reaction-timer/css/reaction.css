@@ -272,6 +272,9 @@ button {
   justify-content: center;
   flex: 1;
   background: radial-gradient(circle at 50% 45%, rgba(220, 20, 60, 0.08), transparent 65%);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .gantry-housing {
@@ -508,6 +511,25 @@ button {
   font-weight: 700;
 }
 
+.reset-best-btn {
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-surface-elevated);
+  color: var(--text-primary);
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.reset-best-btn:hover {
+  border-color: var(--red);
+}
+
 .site-footer {
   padding: 20px clamp(18px, 5vw, 72px);
   border-top: 1px solid var(--border-color);
@@ -542,10 +564,50 @@ button {
     font-size: 10px;
   }
   .reaction-shell {
-    padding: 24px 0 48px;
+    width: calc(100% - 24px);
+    padding: 18px 0 42px;
+  }
+  .reaction-top {
+    margin-bottom: 16px;
+    gap: 12px;
+  }
+  .score-strip {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .score-pill {
+    min-width: 0;
+    padding: 8px 12px;
+  }
+  .gantry-stage {
+    padding: 22px 14px 18px;
+  }
+  .action-bar {
+    padding: 0 16px 20px;
+  }
+  .btn {
+    min-height: 60px;
+  }
+  .telemetry-body {
+    padding: 16px;
+    gap: 12px;
+  }
+  .time-card {
+    padding: 16px 12px;
   }
   .lap-results {
-    grid-template-columns: 1fr;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .lap-card {
+    padding: 10px 6px;
+  }
+  .lap-time {
+    font-size: 13px;
+  }
+  .protocol-note {
+    flex-wrap: wrap;
   }
   .site-footer {
     flex-direction: column;

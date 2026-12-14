@@ -9,9 +9,11 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/poster.css">
+  <link rel="stylesheet" href="../css/mobile.css">
   <script src="js/qrcode.js" defer></script>
   <script src="js/data.js" defer></script>
   <script src="js/poster.js" defer></script>
+  <script src="../js/mobile.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -22,7 +24,7 @@
     <nav class="header-actions" aria-label="Navigation">
       <a class="nav-link" href="../index.html">Hub <span aria-hidden="true">↗</span></a>
       <a class="nav-link" href="../f1-duel/index.html">F1 Duel <span aria-hidden="true">↗</span></a>
-      <a class="nav-link" href="../guess-lap-time/index.html">Las Vegas <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="../guess-lap-time/index.html">BGS NPS F1 <span aria-hidden="true">↗</span></a>
       <a class="nav-link" href="../reaction-timer/index.html">Reaction Test <span aria-hidden="true">↗</span></a>
       <a class="nav-link" href="../F1-Race-Strategist/index.html">Strategist <span aria-hidden="true">↗</span></a>
       <a class="nav-link" href="../f1factss.html">F1 Facts <span aria-hidden="true">↗</span></a>
@@ -31,6 +33,14 @@
   </header>
 
   <main class="studio-shell">
+    <!-- Mobile Quick Jump & Action Bar -->
+    <div class="poster-mobile-bar" id="poster-mobile-bar" aria-label="Mobile quick actions">
+      <button class="mobile-bar-btn" type="button" data-scroll-target="stage-panel">PREVIEW</button>
+      <button class="mobile-bar-btn" type="button" data-scroll-target="controls-panel">CUSTOMIZE</button>
+      <button class="mobile-bar-btn" type="button" id="mobile-random-btn">RANDOM</button>
+      <button class="mobile-bar-btn mobile-bar-primary" type="button" id="mobile-export-btn">↓ PNG</button>
+    </div>
+
     <!-- Start QR Access Card to open this subpage on mobile -->
     <section class="panel qr-start-banner" id="qr-start-banner" aria-label="Scan QR code to access Poster Studio">
       <div class="card-stripe"></div>
@@ -43,7 +53,7 @@
             Scan this QR code at the start to open the Poster Studio directly on your phone or tablet. Customize team logos, driver portraits, F1 cars, and download your bespoke print.
           </p>
           <div class="qr-url-row">
-            <input class="qr-url-input" id="qr-url-input" type="text" aria-label="QR target URL">
+            <input class="qr-url-input" id="qr-url-input" type="text" value="https://thehsiddarth.com/f1/poster/index.html" placeholder="https://thehsiddarth.com/f1/poster/index.html" aria-label="QR target URL">
             <button class="btn btn-secondary" id="copy-qr-link-btn" type="button" style="min-height:36px;padding:0 14px">COPY URL</button>
           </div>
         </div>
@@ -55,7 +65,7 @@
 
     <div class="studio-grid">
       <!-- Left: Live Interactive Poster Canvas -->
-      <section class="panel stage-panel" aria-label="Live poster preview">
+      <section class="panel stage-panel" id="stage-panel" aria-label="Live poster preview">
         <div class="card-stripe"></div>
         <div class="stage-toolbar">
           <div class="mode-switcher" role="tablist" aria-label="Poster generator mode">
@@ -95,7 +105,7 @@
               <footer class="poster-footer">
                 <div>
                   <h2 class="poster-driver-name" id="poster-driver-name">CHARLES LECLERC</h2>
-                  <div class="poster-tagline" id="poster-tagline">LAS VEGAS GRAND PRIX EDITION</div>
+                  <div class="poster-tagline" id="poster-tagline">BGS NPS F1 GRAND PRIX EDITION</div>
                 </div>
                 <div class="poster-specs" id="poster-specs">MARANELLO, IT<br>F1P-FER-16</div>
               </footer>
@@ -114,7 +124,7 @@
       </section>
 
       <!-- Right: Studio Configurator Controls -->
-      <aside class="panel" aria-label="Poster customization studio">
+      <aside class="panel" id="controls-panel" aria-label="Poster customization studio">
         <div class="card-stripe"></div>
         <div class="studio-controls">
           <div class="control-block">
@@ -249,8 +259,31 @@
                 <label class="field-label" for="ratio-select">FORMAT</label>
                 <select id="ratio-select">
                   <option value="poster">3:4 Studio Poster</option>
-                  <option value="wallpaper">9:16 Mobile Wallpaper</option>
+                  <option value="wallpaper">9:16 Phone Wallpaper</option>
                 </select>
+              </div>
+            </div>
+            <div class="phone-preset-group" id="phone-preset-group" hidden>
+              <label class="field-label" for="phone-model-select">PHONE MODEL &amp; SCREEN RATIO</label>
+              <select id="phone-model-select">
+                <option value="standard-9-16">Standard 9:16 (1080 × 1920)</option>
+                <option value="iphone">iPhone 15 / 16 / Pro (1179 × 2556 · 19.5:9)</option>
+                <option value="iphone-max">iPhone Pro Max (1290 × 2796 · 19.5:9)</option>
+                <option value="samsung">Samsung Galaxy S / Ultra (1440 × 3120 · 19.5:9)</option>
+                <option value="oppo">OPPO / OnePlus / Realme (1080 × 2412 · 20.1:9)</option>
+                <option value="xiaomi">Xiaomi / Redmi / POCO (1220 × 2712 · 20:9)</option>
+                <option value="pixel">Google Pixel (1080 × 2424 · 20:9)</option>
+                <option value="vivo">Vivo / iQOO (1260 × 2800 · 20:9)</option>
+                <option value="this-device">This Device Screen (Auto)</option>
+              </select>
+              <div class="phone-brand-chips" role="group" aria-label="Quick phone brand presets">
+                <button class="phone-chip" type="button" data-phone="standard-9-16">9:16</button>
+                <button class="phone-chip" type="button" data-phone="iphone">iPhone</button>
+                <button class="phone-chip" type="button" data-phone="samsung">Samsung</button>
+                <button class="phone-chip" type="button" data-phone="oppo">OPPO</button>
+                <button class="phone-chip" type="button" data-phone="xiaomi">Xiaomi</button>
+                <button class="phone-chip" type="button" data-phone="pixel">Pixel</button>
+                <button class="phone-chip" type="button" data-phone="vivo">Vivo</button>
               </div>
             </div>
           </div>
@@ -258,7 +291,7 @@
           <div class="control-block">
             <div class="section-kicker">05 / EDITION TAGLINE</div>
             <label class="field-label" for="tagline-input" style="margin-top:8px">POSTER SUBTITLE</label>
-            <input id="tagline-input" type="text" maxlength="40" value="LAS VEGAS GRAND PRIX EDITION" placeholder="Enter custom edition text">
+            <input id="tagline-input" type="text" maxlength="40" value="BGS NPS F1 GRAND PRIX EDITION" placeholder="Enter custom edition text">
           </div>
         </div>
       </aside>

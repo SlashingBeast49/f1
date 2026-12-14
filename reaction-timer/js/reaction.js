@@ -1,5 +1,7 @@
 const lights = document.querySelectorAll('.light');
 const startBtn = document.getElementById('startBtn');
+const gantryStage = document.getElementById('gantryStage');
+const resetSessionBtn = document.getElementById('resetSessionBtn');
 const instruction = document.getElementById('instruction');
 const timeDisplay = document.getElementById('time');
 const bestDisplay = document.getElementById('best');
@@ -198,7 +200,35 @@ function handleAction() {
   }
 }
 
-startBtn.addEventListener('click', handleAction);
+let lastPointerTrigger = 0;
+
+function triggerFromPointer(event) {
+  if (event.button !== undefined && event.button !== 0 && event.pointerType === 'mouse') return;
+  event.preventDefault();
+  lastPointerTrigger = performance.now();
+  handleAction();
+}
+
+startBtn.addEventListener('pointerdown', triggerFromPointer);
+
+startBtn.addEventListener('click', () => {
+  // Ignore synthetic click immediately following pointerdown; keep keyboard activation working.
+  if (performance.now() - lastPointerTrigger < 600) return;
+  handleAction();
+});
+
+if (gantryStage) {
+  gantryStage.addEventListener('pointerdown', triggerFromPointer);
+}
+
+if (resetSessionBtn) {
+  resetSessionBtn.addEventListener('click', () => {
+    clearTimers();
+    best = null;
+    bestDisplay.textContent = '---';
+    newSession();
+  });
+}
 
 document.addEventListener('keydown', (event) => {
   if (event.code === 'Space' && !event.repeat) {

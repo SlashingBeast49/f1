@@ -4,18 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080808">
-  <title>F1 DUEL — Las Vegas Lap Time Predictor</title>
+  <title>F1 DUEL — BGS NPS F1 Lap Time Predictor</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/game.css">
+  <link rel="stylesheet" href="../css/mobile.css">
   <script src="js/game.js" defer></script>
+  <script src="../js/mobile.js" defer></script>
 </head>
 <body>
   <header class="site-header">
     <a class="brand" href="../index.html" aria-label="Back to F1 Duel Suite Hub">
       <span class="brand-mark">F1</span>
-      <span>LAS VEGAS GP</span>
+      <span>BGS NPS F1</span>
     </a>
     <nav class="header-actions" aria-label="Navigation">
       <a class="nav-link" href="../index.html">Hub <span aria-hidden="true">↗</span></a>
@@ -31,9 +33,9 @@
     <section class="game-top">
       <div>
         <p class="eyebrow"><span class="live-dot"></span> 2D TELEMETRY PREDICTION GAME</p>
-        <h1>LAS VEGAS <span>LAP TIME</span></h1>
+        <h1>BGS NPS F1 <span>LAP TIME</span></h1>
         <p class="game-subtitle">
-          Watch the F1 car attack the 6.201 km Las Vegas Strip Circuit in 2D. Read the telemetry and predict the exact flying lap time.
+          Watch the F1 car attack the 6.201 km BGS NPS F1 Circuit in 2D. Read the telemetry and predict the exact flying lap time.
         </p>
       </div>
 
@@ -54,11 +56,11 @@
     </section>
 
     <div class="game-layout">
-      <section class="panel" aria-label="2D Las Vegas Strip Circuit">
+      <section class="panel" aria-label="2D BGS NPS F1 Circuit">
         <div class="card-stripe"></div>
         <div class="circuit-bar">
           <div class="circuit-badges">
-            <span class="tag">LAS VEGAS STRIP · 6.201 KM</span>
+            <span class="tag">BGS NPS F1 · 6.201 KM</span>
             <span class="tag tire-soft" id="compound-badge">SOFT C5</span>
             <span class="tag" id="drs-badge">DRS CLOSED</span>
           </div>
@@ -66,7 +68,7 @@
         </div>
 
         <div class="canvas-wrap">
-          <canvas id="circuit-canvas" width="960" height="600" aria-label="2D animated F1 car driving around the Las Vegas Strip Circuit"></canvas>
+          <canvas id="circuit-canvas" width="960" height="600" aria-label="2D animated F1 car driving around the BGS NPS F1 Circuit"></canvas>
         </div>
 
         <div class="canvas-hud">
@@ -205,7 +207,7 @@
       <div class="history-head">
         <div>
           <div class="section-kicker">03 / TELEMETRY LOG</div>
-          <h2>Recent Las Vegas Predictions</h2>
+          <h2>Recent BGS NPS F1 Predictions</h2>
         </div>
         <button class="btn btn-secondary" id="clear-history-btn" type="button" style="min-height:38px;font-size:11px">CLEAR LOG</button>
       </div>
@@ -223,7 +225,7 @@
             </tr>
           </thead>
           <tbody id="history-body">
-            <tr><td colspan="7" class="empty-cell">Complete a flying lap around Las Vegas to record your first prediction.</td></tr>
+            <tr><td colspan="7" class="empty-cell">Complete a flying lap around BGS NPS F1 to record your first prediction.</td></tr>
           </tbody>
         </table>
       </div>
@@ -231,8 +233,8 @@
   </main>
 
   <footer class="site-footer">
-    <span>F1 DUEL SUITE <span class="muted">/ LAS VEGAS 2D TELEMETRY</span></span>
-    <span>UNOFFICIAL FAN PROJECT · LAS VEGAS STRIP CIRCUIT SIMULATION</span>
+    <span>F1 DUEL SUITE <span class="muted">/ BGS NPS F1 2D TELEMETRY</span></span>
+    <span>UNOFFICIAL FAN PROJECT · BGS NPS F1 CIRCUIT SIMULATION</span>
   </footer>
 </body>
 </html>

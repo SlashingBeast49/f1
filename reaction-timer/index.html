@@ -9,7 +9,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/reaction.css">
+  <link rel="stylesheet" href="../css/mobile.css">
   <script src="js/reaction.js" defer></script>
+  <script src="../js/mobile.js" defer></script>
 </head>
 <body>
   <header class="site-header">
@@ -21,7 +23,7 @@
       <a class="nav-link" href="../index.html">Hub <span aria-hidden="true">↗</span></a>
       <a class="nav-link" href="../f1-duel/index.html">F1 Duel <span aria-hidden="true">↗</span></a>
       <a class="nav-link" href="../poster/index.html">Poster Studio <span aria-hidden="true">↗</span></a>
-      <a class="nav-link" href="../guess-lap-time/index.html">Las Vegas <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="../guess-lap-time/index.html">BGS NPS F1 <span aria-hidden="true">↗</span></a>
       <a class="nav-link" href="../F1-Race-Strategist/index.html">Strategist <span aria-hidden="true">↗</span></a>
       <a class="nav-link" href="../f1factss.html">F1 Facts <span aria-hidden="true">↗</span></a>
     </nav>
@@ -61,7 +63,7 @@
           <span class="section-kicker" id="state-kicker">READY ON GRID</span>
         </div>
 
-        <div class="gantry-stage">
+        <div class="gantry-stage" id="gantryStage">
           <div class="gantry-housing" aria-label="Five starting lights">
             <div class="lights">
               <div class="light"></div>
@@ -71,7 +73,7 @@
               <div class="light"></div>
             </div>
           </div>
-          <p class="gantry-caption">FORMULA STYLE · REACTION SYSTEM</p>
+          <p class="gantry-caption">TAP LIGHTS OR BUTTON · SPACEBAR ON DESKTOP</p>
         </div>
 
         <div class="action-bar">
@@ -112,6 +114,7 @@
           <div class="protocol-note">
             <span>PROTOCOL</span>
             <strong>LIGHTS ON · FOCUS · REACT ON GREEN</strong>
+            <button class="reset-best-btn" id="resetSessionBtn" type="button">↺ RESET</button>
           </div>
         </div>
       </aside>

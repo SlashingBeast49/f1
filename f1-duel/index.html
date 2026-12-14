@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#080808"><title>F1 DUEL — Race Setup</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css">
-  <script src="js/theme.js" defer></script><script src="js/sound.js" defer></script><script src="js/main.js" defer></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="../css/mobile.css">
+  <script src="js/theme.js" defer></script><script src="js/sound.js" defer></script><script src="js/main.js" defer></script><script src="../js/mobile.js" defer></script>
 </head>
 <body class="setup-page">
   <header class="site-header">
@@ -28,9 +28,19 @@
         <input id="player2" name="player2" maxlength="24" autocomplete="off" placeholder="Enter driver name" required>
         <label class="field-label" for="lap-count">NUMBER OF LAPS <span>RACE DISTANCE</span></label>
         <input id="lap-count" name="laps" type="number" min="1" max="999" step="1" value="2" inputmode="numeric" placeholder="Enter number of laps" required>
+        <div class="lap-presets" role="group" aria-label="Quick lap presets">
+          <button class="lap-preset-btn" type="button" data-laps="1">1 LAP</button>
+          <button class="lap-preset-btn is-active" type="button" data-laps="2">2 LAPS</button>
+          <button class="lap-preset-btn" type="button" data-laps="3">3 LAPS</button>
+          <button class="lap-preset-btn" type="button" data-laps="5">5 LAPS</button>
+          <button class="lap-preset-btn" type="button" data-laps="10">10 LAPS</button>
+        </div>
         <p class="form-error" id="setup-error" role="alert"></p>
         <button class="btn btn-primary start-button" type="submit">START RACE <span aria-hidden="true">→</span></button>
       </form>
+      <div class="setup-secondary-actions">
+        <a class="btn btn-secondary" href="index3.html">VIEW CHAMPIONSHIP STANDINGS ↗</a>
+      </div>
       <p class="micro-copy">5 LIGHTS. FULL FOCUS. GOOD LUCK.</p>
     </section>
     <section class="start-sequence panel" id="start-sequence" aria-live="polite" hidden>

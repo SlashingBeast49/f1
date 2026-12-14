@@ -42,6 +42,12 @@
     });
   }
 
+  if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
+    document.querySelectorAll(".button-hint[data-mobile-hint]").forEach((el) => {
+      el.textContent = el.dataset.mobileHint;
+    });
+  }
+
   $("driver-one").textContent = active.player1;
   $("driver-two").textContent = active.player2;
   $("p1-progress-name").textContent = active.player1;
@@ -155,6 +161,8 @@
     $("race-status").textContent = "RACE FINISHED";
     $("timing-state").textContent = "TIMING STOPPED";
     $("telemetry-controls").hidden = true;
+    const quickActions = $("race-quick-actions");
+    if (quickActions) quickActions.hidden = true;
     $("finish-panel").hidden = false;
     $("finish-total").textContent = format(finalElapsed);
 

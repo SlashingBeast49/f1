@@ -293,9 +293,9 @@ window.F1PosterData = {
       pattern: "diagonal"
     },
     {
-      id: "vegas-night",
+      id: "bgs-nps-f1-night",
       code: "BG3",
-      name: "Vegas Neon",
+      name: "BGS NPS F1 Neon",
       swatch: "linear-gradient(135deg, #0c172b 0%, #3a0b24 100%)",
       cssBackground: "radial-gradient(circle at 20% 25%, rgba(34,211,238,0.28), transparent 46%), radial-gradient(circle at 82% 78%, rgba(220,20,60,0.34), transparent 52%), linear-gradient(165deg, #070b14 0%, #120d1b 55%, #08080b 100%)",
       pattern: "speed"
