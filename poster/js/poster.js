@@ -433,6 +433,9 @@
     const status = $("export-status");
     btn.disabled = true;
     status.textContent = "Rendering high-resolution poster PNG…";
+    if (window.F1Loader) {
+      window.F1Loader.show("RENDERING POSTER", "COMPOSING HIGH-RESOLUTION PNG…");
+    }
 
     const team = getTeam();
     const driver = getDriver(team);
@@ -639,6 +642,7 @@
     ctx.restore();
 
     canvas.toBlob(blob => {
+      if (window.F1Loader) window.F1Loader.hide();
       if (!blob) {
         status.textContent = "PNG export unavailable in this browser; try Print / Save PDF.";
         btn.disabled = false;

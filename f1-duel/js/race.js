@@ -253,11 +253,18 @@
     $("result-error").textContent = "";
     button.disabled = true;
     button.textContent = "SAVING…";
+    if (window.F1Loader) {
+      window.F1Loader.show("SAVING TELEMETRY", "SYNCING LOCAL & GLOBAL LEADERBOARD…");
+    }
     try {
       await F1Database.writeRace(race);
+      if (window.F1GlobalLeaderboard) {
+        await window.F1GlobalLeaderboard.submitRace(race).catch(() => {});
+      }
       sessionStorage.removeItem("f1-duel-active");
       window.location.href = "index3.html";
     } catch (err) {
+      if (window.F1Loader) window.F1Loader.hide();
       $("result-error").textContent = `Could not save race: ${err.message}`;
       button.disabled = false;
       button.innerHTML = "FINISH RACE &amp; SAVE <span>→</span>";

@@ -1,0 +1,373 @@
+/* Global Leaderboard sync & aggregation client for F1 DUEL. */
+(() => {
+  const STORAGE_KEY = "f1-duel-global-config";
+  const TEXTDB_BASE = "https://textdb.dev/api/data/";
+  const MAX_TEXTDB_RACES = 200;
+
+  function getDefaultConfig() {
+    return Object.assign(
+      {
+        provider: "textdb",
+        textdbKey: "bgs-nps-f1-duel-global-v1-8c4f2a9d",
+        endpointUrl: "",
+        supabaseAnonKey: "",
+        tableName: "f1_duel_races"
+      },
+      window.F1GlobalConfig || {}
+    );
+  }
+
+  function getConfig() {
+    const base = getDefaultConfig();
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+      if (saved && typeof saved === "object" && saved.provider) {
+        return Object.assign(base, saved);
+      }
+    } catch (_) {}
+    return base;
+  }
+
+  function saveConfig(cfg) {
+    const validProviders = ["textdb", "rest", "supabase", "none"];
+    const provider = validProviders.includes(cfg.provider) ? cfg.provider : "textdb";
+    const def = getDefaultConfig();
+    const clean = {
+      provider,
+      textdbKey: String(cfg.textdbKey || def.textdbKey).trim().replace(/[^a-zA-Z0-9_-]/g, "") || def.textdbKey,
+      endpointUrl: String(cfg.endpointUrl || "").trim().replace(/\/+$/, ""),
+      supabaseAnonKey: String(cfg.supabaseAnonKey || "").trim(),
+      tableName: String(cfg.tableName || "f1_duel_races").trim() || "f1_duel_races"
+    };
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(clean));
+    } catch (_) {}
+    return clean;
+  }
+
+  function resetConfig() {
+    try {
+      localStorage.removeItem(STORAGE_KEY);
+    } catch (_) {}
+    return getConfig();
+  }
+
+  function isConfigured(cfg = getConfig()) {
+    if (!cfg) return false;
+    if (cfg.provider === "textdb") return Boolean(cfg.textdbKey);
+    if (cfg.provider === "rest") return Boolean(cfg.endpointUrl);
+    if (cfg.provider === "supabase") return Boolean(cfg.endpointUrl && cfg.supabaseAnonKey);
+    return false;
+  }
+
+  function normalizeRaceRecord(r) {
+    const p1 = String(r.player1 || r.player_1 || "").trim();
+    const p2 = String(r.player2 || r.player_2 || "").trim();
+    const p1Laps = (Array.isArray(r.player1Laps) ? r.player1Laps : r.player1_laps || []).map(Number).filter(n => Number.isFinite(n) && n >= 0);
+    const p2Laps = (Array.isArray(r.player2Laps) ? r.player2Laps : r.player2_laps || []).map(Number).filter(n => Number.isFinite(n) && n >= 0);
+    const p1Total = Number(r.player1Total ?? r.player1_total) || p1Laps.reduce((a, b) => a + b, 0);
+    const p2Total = Number(r.player2Total ?? r.player2_total) || p2Laps.reduce((a, b) => a + b, 0);
+    const timestamp = Number(r.timestamp) || Date.parse(r.date || r.created_at) || Date.now();
+    return {
+      id: String(r.id || `race-${timestamp}`),
+      player1: p1,
+      player2: p2,
+      lapCount: Number(r.lapCount ?? r.lap_count) || Math.max(p1Laps.length, p2Laps.length, 1),
+      player1Laps: p1Laps,
+      player2Laps: p2Laps,
+      player1Total: p1Total,
+      player2Total: p2Total,
+      totalTime: Number(r.totalTime ?? r.total_time) || Math.max(p1Total, p2Total),
+      firstPlace: String(r.firstPlace ?? r.first_place ?? (p1Total <= p2Total ? p1 : p2)),
+      secondPlace: String(r.secondPlace ?? r.second_place ?? (p1Total <= p2Total ? p2 : p1)),
+      timestamp,
+      date: r.date || new Date(timestamp).toISOString(),
+      source: "global"
+    };
+  }
+
+  function buildStandings(races) {
+    const map = new Map();
+
+    function ensureDriver(name) {
+      const key = name.trim();
+      if (!key) return null;
+      const lookup = key.toLowerCase();
+      if (!map.has(lookup)) {
+        map.set(lookup, {
+          name: key,
+          wins: 0,
+          races: 0,
+          laps: [],
+          bestLap: null,
+          averageLap: null
+        });
+      }
+      return map.get(lookup);
+    }
+
+    races.forEach((race) => {
+      if (!race.player1 || !race.player2) return;
+      const d1 = ensureDriver(race.player1);
+      const d2 = ensureDriver(race.player2);
+      if (!d1 || !d2) return;
+
+      d1.races += 1;
+      d2.races += 1;
+
+      if (race.firstPlace.toLowerCase() === d1.name.toLowerCase()) d1.wins += 1;
+      else if (race.firstPlace.toLowerCase() === d2.name.toLowerCase()) d2.wins += 1;
+
+      (race.player1Laps || []).forEach(ms => {
+        if (Number.isFinite(ms) && ms >= 0) d1.laps.push(ms);
+      });
+      (race.player2Laps || []).forEach(ms => {
+        if (Number.isFinite(ms) && ms >= 0) d2.laps.push(ms);
+      });
+    });
+
+    const players = [...map.values()].map(d => ({
+      name: d.name,
+      wins: d.wins,
+      races: d.races,
+      bestLap: d.laps.length ? Math.min(...d.laps) : null,
+      averageLap: d.laps.length ? d.laps.reduce((s, v) => s + v, 0) / d.laps.length : null
+    }));
+
+    const sortedRaces = [...races].sort((a, b) => b.timestamp - a.timestamp);
+    return { players, races: sortedRaces };
+  }
+
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function readTextdbRaces(key) {
+    const res = await fetchWithTimeout(`${TEXTDB_BASE}${encodeURIComponent(key)}`, {
+      cache: "no-store"
+    });
+    if (!res.ok) throw new Error(`Cloud HTTP ${res.status}`);
+    const raw = (await res.text()).trim();
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.races) ? parsed.races : []);
+    return list
+      .map(normalizeRaceRecord)
+      .filter(r => r.player1 && r.player2 && r.player1.toLowerCase() !== r.player2.toLowerCase());
+  }
+
+  async function writeTextdbRaces(key, races) {
+    const payload = JSON.stringify({
+      app: "f1-duel",
+      version: 1,
+      updatedAt: new Date().toISOString(),
+      races: races.slice(0, MAX_TEXTDB_RACES)
+    });
+    const res = await fetchWithTimeout(`${TEXTDB_BASE}${encodeURIComponent(key)}`, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain" },
+      body: payload
+    });
+    if (!res.ok) throw new Error(`Cloud save HTTP ${res.status}`);
+  }
+
+  function mergeRaceLists(existing, incoming) {
+    const byId = new Map();
+    [...existing, ...incoming].forEach((r) => {
+      const norm = normalizeRaceRecord(r);
+      if (norm.player1 && norm.player2 && norm.player1.toLowerCase() !== norm.player2.toLowerCase()) {
+        byId.set(norm.id, norm);
+      }
+    });
+    return [...byId.values()]
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .slice(0, MAX_TEXTDB_RACES);
+  }
+
+  async function fetchGlobalChampionship() {
+    const cfg = getConfig();
+    if (!isConfigured(cfg)) {
+      return { configured: false, provider: cfg.provider, players: [], races: [], error: null };
+    }
+
+    try {
+      let rawList = [];
+      if (cfg.provider === "textdb") {
+        const races = await readTextdbRaces(cfg.textdbKey);
+        const standings = buildStandings(races);
+        return { configured: true, provider: "textdb", ...standings, error: null };
+      } else if (cfg.provider === "rest") {
+        const res = await fetchWithTimeout(`${cfg.endpointUrl}/races`, {
+          headers: { Accept: "application/json" }
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        rawList = Array.isArray(json) ? json : (Array.isArray(json.races) ? json.races : []);
+      } else if (cfg.provider === "supabase") {
+        const url = `${cfg.endpointUrl}/rest/v1/${encodeURIComponent(cfg.tableName)}?select=*&order=timestamp.desc&limit=500`;
+        const res = await fetchWithTimeout(url, {
+          headers: {
+            Accept: "application/json",
+            apikey: cfg.supabaseAnonKey,
+            Authorization: `Bearer ${cfg.supabaseAnonKey}`
+          }
+        });
+        if (!res.ok) throw new Error(`Supabase HTTP ${res.status}`);
+        const json = await res.json();
+        rawList = Array.isArray(json) ? json : [];
+      }
+
+      const races = rawList
+        .map(normalizeRaceRecord)
+        .filter(r => r.player1 && r.player2 && r.player1.toLowerCase() !== r.player2.toLowerCase());
+      const standings = buildStandings(races);
+      return { configured: true, provider: cfg.provider, ...standings, error: null };
+    } catch (err) {
+      return {
+        configured: true,
+        provider: cfg.provider,
+        players: [],
+        races: [],
+        error: err && err.name === "AbortError" ? "Global leaderboard request timed out." : (err.message || "Unable to reach global leaderboard.")
+      };
+    }
+  }
+
+  function toSupabaseRow(race) {
+    return {
+      id: race.id,
+      player1: race.player1,
+      player2: race.player2,
+      lap_count: race.lapCount,
+      player1_laps: race.player1Laps,
+      player2_laps: race.player2Laps,
+      player1_total: race.player1Total,
+      player2_total: race.player2Total,
+      total_time: race.totalTime,
+      first_place: race.firstPlace,
+      second_place: race.secondPlace,
+      timestamp: race.timestamp,
+      date: race.date
+    };
+  }
+
+  async function submitRace(race) {
+    const cfg = getConfig();
+    if (!isConfigured(cfg)) {
+      return { submitted: false, reason: "not-configured" };
+    }
+
+    try {
+      if (cfg.provider === "textdb") {
+        const current = await readTextdbRaces(cfg.textdbKey);
+        const merged = mergeRaceLists(current, [race]);
+        await writeTextdbRaces(cfg.textdbKey, merged);
+        return { submitted: true };
+      }
+      if (cfg.provider === "rest") {
+        const res = await fetchWithTimeout(`${cfg.endpointUrl}/races`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(race)
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return { submitted: true };
+      }
+      if (cfg.provider === "supabase") {
+        const url = `${cfg.endpointUrl}/rest/v1/${encodeURIComponent(cfg.tableName)}`;
+        const res = await fetchWithTimeout(url, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            apikey: cfg.supabaseAnonKey,
+            Authorization: `Bearer ${cfg.supabaseAnonKey}`,
+            Prefer: "resolution=ignore-duplicates,return=minimal"
+          },
+          body: JSON.stringify(toSupabaseRow(race))
+        });
+        if (!res.ok) throw new Error(`Supabase HTTP ${res.status}`);
+        return { submitted: true };
+      }
+    } catch (err) {
+      return { submitted: false, reason: err.message || "network-error" };
+    }
+    return { submitted: false, reason: "not-configured" };
+  }
+
+  async function syncLocalRaces(races) {
+    const cfg = getConfig();
+    if (!isConfigured(cfg)) return { synced: 0, failed: 0, configured: false };
+    const batch = (races || []).slice(0, 50);
+
+    if (cfg.provider === "textdb") {
+      try {
+        const current = await readTextdbRaces(cfg.textdbKey);
+        const existingIds = new Set(current.map(r => r.id));
+        const newCount = batch.filter(r => !existingIds.has(r.id)).length;
+        const merged = mergeRaceLists(current, batch);
+        await writeTextdbRaces(cfg.textdbKey, merged);
+        return { synced: newCount, failed: 0, configured: true };
+      } catch (_) {
+        return { synced: 0, failed: batch.length, configured: true };
+      }
+    }
+
+    let synced = 0;
+    let failed = 0;
+    for (const race of batch) {
+      const res = await submitRace(race);
+      if (res.submitted) synced++;
+      else failed++;
+    }
+    return { synced, failed, configured: true };
+  }
+
+  async function clearGlobal() {
+    const cfg = getConfig();
+    if (!isConfigured(cfg)) {
+      throw new Error("Global cloud leaderboard is not configured.");
+    }
+    if (cfg.provider === "textdb") {
+      await writeTextdbRaces(cfg.textdbKey, []);
+      return { cleared: true, provider: "textdb" };
+    }
+    if (cfg.provider === "rest") {
+      const res = await fetchWithTimeout(`${cfg.endpointUrl}/races`, {
+        method: "DELETE"
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return { cleared: true, provider: "rest" };
+    }
+    if (cfg.provider === "supabase") {
+      const url = `${cfg.endpointUrl}/rest/v1/${encodeURIComponent(cfg.tableName)}?id=neq.`;
+      const res = await fetchWithTimeout(url, {
+        method: "DELETE",
+        headers: {
+          apikey: cfg.supabaseAnonKey,
+          Authorization: `Bearer ${cfg.supabaseAnonKey}`
+        }
+      });
+      if (!res.ok) throw new Error(`Supabase HTTP ${res.status}`);
+      return { cleared: true, provider: "supabase" };
+    }
+    throw new Error("Unsupported global provider.");
+  }
+
+  window.F1GlobalLeaderboard = {
+    getConfig,
+    saveConfig,
+    resetConfig,
+    isConfigured,
+    buildStandings,
+    fetchGlobalChampionship,
+    submitRace,
+    syncLocalRaces,
+    clearGlobal
+  };
+})();
