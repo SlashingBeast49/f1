@@ -214,7 +214,11 @@
   $("admin-auth-form").addEventListener("submit", (e) => {
     e.preventDefault();
     const val = $("admin-auth-input").value;
-    if (!window.F1GlobalLeaderboard || !window.F1GlobalLeaderboard.verifyPassword(val)) {
+    if (!window.F1GlobalLeaderboard || !window.F1GlobalLeaderboard.isPasswordConfigured()) {
+      $("admin-auth-error").textContent = "Admin password is not configured in the build environment.";
+      return;
+    }
+    if (!window.F1GlobalLeaderboard.verifyPassword(val)) {
       $("admin-auth-error").textContent = "Incorrect password.";
       $("admin-auth-input").focus();
       $("admin-auth-input").select();

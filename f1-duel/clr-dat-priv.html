@@ -49,7 +49,11 @@
         const password = pwdInput.value;
         error.textContent = "";
 
-        if (!window.F1GlobalLeaderboard || !F1GlobalLeaderboard.verifyPassword(password)) {
+        if (!window.F1GlobalLeaderboard || !F1GlobalLeaderboard.isPasswordConfigured()) {
+          error.textContent = "Admin password is not configured in the build environment.";
+          return;
+        }
+        if (!F1GlobalLeaderboard.verifyPassword(password)) {
           error.textContent = "Incorrect password. Local database was not modified.";
           pwdInput.focus();
           pwdInput.select();
