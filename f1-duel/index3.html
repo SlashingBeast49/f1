@@ -41,50 +41,7 @@
         <span class="sync-badge" id="global-sync-badge">CHECKING CLOUD SYNC…</span>
         <button class="btn btn-secondary scope-action-btn" id="refresh-global-btn" type="button">↻ REFRESH</button>
         <button class="btn btn-secondary scope-action-btn" id="sync-local-btn" type="button">↑ PUSH LOCAL</button>
-        <button class="btn btn-secondary scope-action-btn" id="toggle-cloud-setup-btn" type="button">⚙ CLOUD SETUP</button>
       </div>
-    </section>
-
-    <section class="cloud-setup-panel panel" id="cloud-setup-panel" hidden aria-label="Configure global cloud leaderboard">
-      <div class="section-heading">
-        <div>
-          <div class="section-kicker">CLOUD TELEMETRY / GLOBAL SYNC</div>
-          <h2>Global Sync Settings</h2>
-          <p class="cloud-setup-desc">
-            Uses zero-sign-in public cloud storage (<code>textdb.dev</code>) out of the box. You can change the room key below or switch to your own Worker / Supabase endpoint anytime.
-          </p>
-        </div>
-      </div>
-      <form id="cloud-setup-form" class="cloud-form">
-        <div class="cloud-form-grid">
-          <div>
-            <label class="field-label" for="cloud-provider">PROVIDER</label>
-            <select id="cloud-provider">
-              <option value="textdb">Zero-Auth Public Cloud (textdb.dev)</option>
-              <option value="rest">Custom REST / Cloudflare Worker</option>
-              <option value="supabase">Supabase REST</option>
-              <option value="none">Local Only (Disabled)</option>
-            </select>
-          </div>
-          <div id="textdb-key-wrap">
-            <label class="field-label" for="cloud-textdb-key">PUBLIC ROOM / CHANNEL ID</label>
-            <input id="cloud-textdb-key" type="text" placeholder="bgs-nps-f1-duel-global-v1-8c4f2a9d">
-          </div>
-          <div id="endpoint-url-wrap" hidden>
-            <label class="field-label" for="cloud-endpoint">ENDPOINT / PROJECT URL</label>
-            <input id="cloud-endpoint" type="url" placeholder="https://your-worker.workers.dev or https://xyz.supabase.co">
-          </div>
-          <div id="supabase-key-wrap" hidden>
-            <label class="field-label" for="cloud-anon-key">SUPABASE ANON KEY</label>
-            <input id="cloud-anon-key" type="text" placeholder="eyJ... (only required for Supabase)">
-          </div>
-        </div>
-        <div class="cloud-form-actions">
-          <button class="btn btn-primary" type="submit">SAVE &amp; CONNECT</button>
-          <button class="btn btn-secondary" id="cloud-reset-btn" type="button">RESET CONFIG</button>
-          <span class="cloud-form-status" id="cloud-form-status" role="status"></span>
-        </div>
-      </form>
     </section>
 
     <div class="f1-inline-loader panel" id="board-loader" hidden></div>
@@ -144,6 +101,25 @@
       <p class="tool-message" id="tool-message" role="status"></p>
     </section>
   </main>
+
+  <div class="auth-backdrop" id="admin-auth-backdrop" hidden>
+    <div class="panel auth-modal" role="dialog" aria-modal="true" aria-labelledby="admin-auth-title">
+      <div class="card-stripe"></div>
+      <div class="auth-modal-body">
+        <div class="section-kicker">ADMIN AUTHORIZATION</div>
+        <h2 id="admin-auth-title">Password Required</h2>
+        <p class="auth-modal-desc" id="admin-auth-desc">Enter the admin password to update the database.</p>
+        <form id="admin-auth-form" novalidate>
+          <input id="admin-auth-input" type="password" autocomplete="off" placeholder="Enter password" required>
+          <p class="form-error" id="admin-auth-error" role="alert"></p>
+          <div class="auth-modal-actions">
+            <button class="btn btn-primary" type="submit">CONFIRM <span>→</span></button>
+            <button class="btn btn-secondary" id="admin-auth-cancel" type="button">CANCEL</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
 
   <footer class="site-footer">
     <span>F1 DUEL <span class="muted">/ THE NUMBERS NEVER LIE</span></span>

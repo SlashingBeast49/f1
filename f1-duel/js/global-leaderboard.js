@@ -300,7 +300,16 @@
     return { submitted: false, reason: "not-configured" };
   }
 
-  async function syncLocalRaces(races) {
+  const ADMIN_PASSWORD = "Multimeteru123";
+
+  function verifyPassword(password) {
+    return String(password || "") === ADMIN_PASSWORD;
+  }
+
+  async function syncLocalRaces(races, password) {
+    if (!verifyPassword(password)) {
+      throw new Error("Incorrect password.");
+    }
     const cfg = getConfig();
     if (!isConfigured(cfg)) return { synced: 0, failed: 0, configured: false };
     const batch = (races || []).slice(0, 50);
@@ -328,7 +337,10 @@
     return { synced, failed, configured: true };
   }
 
-  async function clearGlobal() {
+  async function clearGlobal(password) {
+    if (!verifyPassword(password)) {
+      throw new Error("Incorrect password.");
+    }
     const cfg = getConfig();
     if (!isConfigured(cfg)) {
       throw new Error("Global cloud leaderboard is not configured.");
@@ -364,6 +376,7 @@
     saveConfig,
     resetConfig,
     isConfigured,
+    verifyPassword,
     buildStandings,
     fetchGlobalChampionship,
     submitRace,

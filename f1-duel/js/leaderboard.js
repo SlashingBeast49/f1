@@ -182,22 +182,51 @@
     }
   }
 
-  function syncProviderInputs() {
-    const provider = $("cloud-provider").value;
-    if ($("textdb-key-wrap")) $("textdb-key-wrap").hidden = provider !== "textdb";
-    if ($("endpoint-url-wrap")) $("endpoint-url-wrap").hidden = provider !== "rest" && provider !== "supabase";
-    if ($("supabase-key-wrap")) $("supabase-key-wrap").hidden = provider !== "supabase";
+  let pendingAuthResolver = null;
+
+  function requestAdminPassword(description) {
+    return new Promise((resolve) => {
+      const backdrop = $("admin-auth-backdrop");
+      const input = $("admin-auth-input");
+      const error = $("admin-auth-error");
+      const desc = $("admin-auth-desc");
+      if (!backdrop || !input) {
+        resolve(null);
+        return;
+      }
+      desc.textContent = description;
+      error.textContent = "";
+      input.value = "";
+      backdrop.hidden = false;
+      requestAnimationFrame(() => input.focus());
+      pendingAuthResolver = resolve;
+    });
   }
 
-  function syncCloudFormFields() {
-    if (!window.F1GlobalLeaderboard) return;
-    const cfg = window.F1GlobalLeaderboard.getConfig();
-    $("cloud-provider").value = cfg.provider || "textdb";
-    if ($("cloud-textdb-key")) $("cloud-textdb-key").value = cfg.textdbKey || "";
-    $("cloud-endpoint").value = cfg.endpointUrl || "";
-    $("cloud-anon-key").value = cfg.supabaseAnonKey || "";
-    syncProviderInputs();
+  function closeAuthModal(passwordValue) {
+    const backdrop = $("admin-auth-backdrop");
+    if (backdrop) backdrop.hidden = true;
+    const resolver = pendingAuthResolver;
+    pendingAuthResolver = null;
+    if (resolver) resolver(passwordValue);
   }
+
+  $("admin-auth-form").addEventListener("submit", (e) => {
+    e.preventDefault();
+    const val = $("admin-auth-input").value;
+    if (!window.F1GlobalLeaderboard || !window.F1GlobalLeaderboard.verifyPassword(val)) {
+      $("admin-auth-error").textContent = "Incorrect password.";
+      $("admin-auth-input").focus();
+      $("admin-auth-input").select();
+      return;
+    }
+    closeAuthModal(val);
+  });
+
+  $("admin-auth-cancel").addEventListener("click", () => closeAuthModal(null));
+  $("admin-auth-backdrop").addEventListener("click", (e) => {
+    if (e.target === $("admin-auth-backdrop")) closeAuthModal(null);
+  });
 
   async function refreshGlobal() {
     if (!window.F1GlobalLeaderboard) return;
@@ -222,46 +251,21 @@
   $("sync-local-btn").addEventListener("click", async () => {
     if (!window.F1GlobalLeaderboard) return;
     if (!window.F1GlobalLeaderboard.isConfigured()) {
-      $("cloud-setup-panel").hidden = false;
-      $("cloud-form-status").textContent = "Connect a cloud endpoint first to push local races.";
+      $("tool-message").textContent = "Global cloud leaderboard is not configured.";
       return;
     }
+    const password = await requestAdminPassword("Enter the admin password to update the public leaderboard with local races.");
+    if (!password) return;
+
     showBoardLoader(true, "UPLOADING LOCAL RACES TO GLOBAL GRID…");
-    const res = await window.F1GlobalLeaderboard.syncLocalRaces(localChampionship.races);
-    await refreshGlobal();
-    $("tool-message").textContent = `Synced ${res.synced} local races to global leaderboard${res.failed ? ` (${res.failed} failed)` : ""}.`;
-  });
-
-  $("toggle-cloud-setup-btn").addEventListener("click", () => {
-    const panel = $("cloud-setup-panel");
-    panel.hidden = !panel.hidden;
-    if (!panel.hidden) syncCloudFormFields();
-  });
-
-  $("cloud-provider").addEventListener("change", syncProviderInputs);
-
-  $("cloud-setup-form").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    if (!window.F1GlobalLeaderboard) return;
-    const cfg = window.F1GlobalLeaderboard.saveConfig({
-      provider: $("cloud-provider").value,
-      textdbKey: $("cloud-textdb-key") ? $("cloud-textdb-key").value : "",
-      endpointUrl: $("cloud-endpoint").value,
-      supabaseAnonKey: $("cloud-anon-key").value
-    });
-    $("cloud-form-status").textContent = cfg.provider === "none" ? "Switched to local mode." : "Testing connection…";
-    await refreshGlobal();
-    $("cloud-form-status").textContent = globalChampionship.error
-      ? `Error: ${globalChampionship.error}`
-      : (globalChampionship.configured ? "Connected! Global standings synced." : "Saved local-only mode.");
-  });
-
-  $("cloud-reset-btn").addEventListener("click", async () => {
-    if (!window.F1GlobalLeaderboard) return;
-    window.F1GlobalLeaderboard.resetConfig();
-    syncCloudFormFields();
-    $("cloud-form-status").textContent = "Cloud settings cleared.";
-    await refreshGlobal();
+    try {
+      const res = await window.F1GlobalLeaderboard.syncLocalRaces(localChampionship.races, password);
+      await refreshGlobal();
+      $("tool-message").textContent = `Synced ${res.synced} local races to global leaderboard${res.failed ? ` (${res.failed} failed)` : ""}.`;
+    } catch (err) {
+      showBoardLoader(false);
+      $("tool-message").textContent = `Sync blocked: ${err.message}`;
+    }
   });
 
   $("player-search").addEventListener("input", () => renderStandings(getActiveData().players));
@@ -286,7 +290,8 @@
       const data = JSON.parse(await file.text());
       if (!data || !Array.isArray(data.races)) throw new Error("This file does not contain a valid races array.");
       const races = data.races.map(F1Database.normalizeRace);
-      if (!confirm(`Import ${races.length} races? This replaces the current local championship.`)) return;
+      const password = await requestAdminPassword(`Enter the admin password to import ${races.length} races and replace local standings.`);
+      if (!password) return;
       await F1Database.replaceAll(races);
       await load();
       $("tool-message").textContent = `Imported ${races.length} races and rebuilt driver stats.`;
@@ -304,7 +309,6 @@
       globalChampionship = await window.F1GlobalLeaderboard.fetchGlobalChampionship();
     }
     showBoardLoader(false);
-    syncCloudFormFields();
     render();
   }
 

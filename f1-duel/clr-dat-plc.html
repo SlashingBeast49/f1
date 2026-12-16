@@ -15,36 +15,63 @@
   <header class="site-header">
     <a class="brand" href="index.html" aria-label="F1 Duel home"><span class="brand-mark">F1</span><span>DUEL</span></a>
   </header>
-  <main class="setup-shell" style="grid-template-columns:minmax(0,520px);justify-content:center">
-    <section class="panel" style="padding:36px;text-align:center">
+  <main class="setup-shell" style="grid-template-columns:minmax(0,480px);justify-content:center">
+    <section class="panel setup-card" style="padding:32px">
+      <div class="card-stripe" style="margin:-32px -32px 24px;width:calc(100% + 64px)"></div>
       <div class="section-kicker">PUBLIC DATA CONTROL</div>
-      <h2 id="clear-title">Clearing public leaderboard…</h2>
-      <p id="clear-status" class="sequence-status" style="margin-top:12px">RESETTING PUBLIC CLOUD CHAMPIONSHIP DATA</p>
-      <p id="clear-error" class="form-error" role="alert" style="margin-top:14px"></p>
-      <a id="home-link" class="btn btn-primary" href="index3.html" hidden style="margin-top:18px">RETURN TO LEADERBOARD <span>→</span></a>
+      <h2 id="clear-title" style="margin:10px 0 8px">Clear Public Leaderboard</h2>
+      <p id="clear-status" class="sequence-status" style="margin:0 0 20px;text-align:left">ENTER ADMIN PASSWORD TO RESET PUBLIC CLOUD STANDINGS</p>
+
+      <form id="clear-public-form" novalidate>
+        <label class="field-label" for="clear-password">ADMIN PASSWORD <span>PROTECTED ACTION</span></label>
+        <input id="clear-password" type="password" autocomplete="off" placeholder="Enter password" required>
+        <p id="clear-error" class="form-error" role="alert"></p>
+        <button id="clear-submit-btn" class="btn btn-primary start-button" type="submit">CLEAR PUBLIC DB <span>→</span></button>
+      </form>
+
+      <div class="setup-secondary-actions">
+        <a id="home-link" class="btn btn-secondary" href="index3.html">← CANCEL &amp; RETURN TO LEADERBOARD</a>
+      </div>
     </section>
   </main>
   <script>
-    document.addEventListener("DOMContentLoaded", async () => {
+    document.addEventListener("DOMContentLoaded", () => {
+      const form = document.getElementById("clear-public-form");
+      const pwdInput = document.getElementById("clear-password");
       const title = document.getElementById("clear-title");
       const status = document.getElementById("clear-status");
       const error = document.getElementById("clear-error");
-      const homeLink = document.getElementById("home-link");
-      try {
-        if (window.F1Loader) {
-          window.F1Loader.show("CLEARING PUBLIC GRID", "RESETTING SHARED GLOBAL LEADERBOARD…");
+      const submitBtn = document.getElementById("clear-submit-btn");
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const password = pwdInput.value;
+        error.textContent = "";
+
+        if (!window.F1GlobalLeaderboard || !F1GlobalLeaderboard.verifyPassword(password)) {
+          error.textContent = "Incorrect password. Public database was not modified.";
+          pwdInput.focus();
+          pwdInput.select();
+          return;
         }
-        await F1GlobalLeaderboard.clearGlobal();
-        title.textContent = "Public leaderboard cleared";
-        status.textContent = "REDIRECTING TO LEADERBOARD…";
-        window.location.replace("index3.html");
-      } catch (err) {
-        if (window.F1Loader) window.F1Loader.hide();
-        title.textContent = "Could not clear public data";
-        status.textContent = "OPERATION FAILED";
-        error.textContent = err && err.message ? err.message : "Unknown cloud database error.";
-        homeLink.hidden = false;
-      }
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "CLEARING…";
+        try {
+          if (window.F1Loader) {
+            window.F1Loader.show("CLEARING PUBLIC GRID", "RESETTING SHARED GLOBAL LEADERBOARD…");
+          }
+          await F1GlobalLeaderboard.clearGlobal(password);
+          title.textContent = "Public leaderboard cleared";
+          status.textContent = "REDIRECTING TO LEADERBOARD…";
+          window.location.replace("index3.html");
+        } catch (err) {
+          if (window.F1Loader) window.F1Loader.hide();
+          error.textContent = err && err.message ? err.message : "Unknown cloud database error.";
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = "CLEAR PUBLIC DB <span>→</span>";
+        }
+      });
     });
   </script>
 </body>
