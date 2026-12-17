@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080808"><title>F1 DUEL — Grid Waitlist</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/waitlist.css"><link rel="stylesheet" href="../css/mobile.css"><link rel="stylesheet" href="../css/loader.css">
+  <script src="js/theme.js" defer></script>
+  <script src="js/sound.js" defer></script>
+  <script src="js/waitlist.js" defer></script>
+  <script src="../js/mobile.js" defer></script>
+  <script src="../js/loader.js" defer></script>
+</head>
+<body class="waitlist-page">
+  <header class="site-header">
+    <a class="brand" href="index.html" aria-label="F1 Duel home"><span class="brand-mark">F1</span><span>DUEL</span></a>
+    <nav class="header-actions">
+      <a class="nav-link" href="../index.html">Hub <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="index.html">Race Setup <span aria-hidden="true">↗</span></a>
+      <a class="nav-link" href="index3.html">Championship <span aria-hidden="true">↗</span></a>
+    </nav>
+  </header>
+
+  <main class="waitlist-shell">
+    <section class="waitlist-intro">
+      <div>
+        <p class="eyebrow"><span class="live-dot"></span> PIT LANE QUEUE</p>
+        <h1>GRID <span>WAITLIST.</span></h1>
+        <p class="waitlist-subtitle">
+          Queue up upcoming head-to-head matchups. Launch the next duel straight into the starting traffic lights and live stopwatch interface.
+        </p>
+      </div>
+      <a class="btn btn-secondary" href="index.html">MANUAL SETUP ↗</a>
+    </section>
+
+    <div class="waitlist-grid">
+      <section class="panel waitlist-form-panel" aria-label="Add matchup to waitlist">
+        <div class="card-stripe" style="margin:-26px -26px 20px;width:calc(100% + 52px)"></div>
+        <div class="section-kicker">01 / ADD TO WAITLIST</div>
+        <h2>Queue Next Drivers</h2>
+        <form id="waitlist-form" class="setup-card" style="padding:0;border:0;background:transparent;box-shadow:none" novalidate>
+          <label class="field-label" for="wl-p1">PLAYER 1 <span>RED GARAGE · KEY [F]</span></label>
+          <input id="wl-p1" maxlength="24" autocomplete="off" placeholder="Enter driver 1 name" required>
+
+          <label class="field-label" for="wl-p2">PLAYER 2 <span>BLACK GARAGE · KEY [J]</span></label>
+          <input id="wl-p2" maxlength="24" autocomplete="off" placeholder="Enter driver 2 name" required>
+
+          <div class="wl-form-actions">
+            <button class="btn btn-secondary wl-swap-btn" id="wl-swap-btn" type="button">⇄ SWAP P1 / P2</button>
+          </div>
+
+          <label class="field-label" for="wl-laps">NUMBER OF LAPS <span>RACE DISTANCE</span></label>
+          <input id="wl-laps" type="number" min="1" max="999" step="1" value="2" inputmode="numeric" required>
+          <div class="lap-presets" role="group" aria-label="Quick lap presets">
+            <button class="lap-preset-btn" type="button" data-wl-laps="1">1 LAP</button>
+            <button class="lap-preset-btn is-active" type="button" data-wl-laps="2">2 LAPS</button>
+            <button class="lap-preset-btn" type="button" data-wl-laps="3">3 LAPS</button>
+            <button class="lap-preset-btn" type="button" data-wl-laps="5">5 LAPS</button>
+            <button class="lap-preset-btn" type="button" data-wl-laps="10">10 LAPS</button>
+          </div>
+
+          <p class="form-error" id="waitlist-error" role="alert"></p>
+          <button class="btn btn-primary start-button" type="submit">ADD TO WAITLIST <span>＋</span></button>
+        </form>
+      </section>
+
+      <div class="waitlist-right-col">
+        <section class="panel next-up-panel" aria-label="Next queued duel">
+          <div class="card-stripe" style="margin:-24px -24px 18px;width:calc(100% + 48px)"></div>
+          <div id="next-up-card"></div>
+        </section>
+
+        <section class="panel queue-panel" aria-label="Queued matchups">
+          <div class="queue-head">
+            <div>
+              <div class="section-kicker">02 / UPCOMING ORDER</div>
+              <h2>Queued Matchups</h2>
+            </div>
+            <div class="queue-head-tools">
+              <span class="queue-count-pill" id="waitlist-count">0 MATCHES IN QUEUE</span>
+              <button class="btn btn-secondary queue-btn" id="clear-waitlist-btn" type="button">CLEAR</button>
+            </div>
+          </div>
+          <div id="waitlist-items" class="queue-list"></div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>F1 DUEL <span class="muted">/ PIT LANE WAITLIST</span></span>
+    <span>UNOFFICIAL FAN PROJECT · NOT AFFILIATED WITH FORMULA 1</span>
+  </footer>
+</body>
+</html>

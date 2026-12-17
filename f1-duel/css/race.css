@@ -43,7 +43,9 @@
 .split-item.is-leader small{color:var(--red)}
 .split-item strong{display:block;font-family:var(--font-mono);font-size:17px;margin-top:4px}
 .split-best{display:block;font-family:var(--font-mono);font-size:10px;color:var(--muted);margin-top:3px}
-.finish-race-btn{min-width:min(380px,100%);height:52px;font-size:14px}
+.finish-actions{display:grid;gap:10px;width:min(420px,100%);margin:0 auto}
+.finish-race-btn{min-width:0;width:100%;min-height:50px;font-size:13px}
+.winner-actions{display:grid;gap:10px}
 
 .lap-section{padding:0 0 8px;margin-top:14px;overflow:hidden}
 .lap-section .section-heading{display:flex;align-items:end;justify-content:space-between;gap:15px;padding:16px 22px 12px;margin:0}

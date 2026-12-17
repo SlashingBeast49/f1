@@ -1,0 +1,274 @@
+.waitlist-shell {
+  width: min(1080px, calc(100% - 36px));
+  margin: 0 auto;
+  padding: 36px 0 64px;
+}
+
+.waitlist-intro {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+}
+
+.waitlist-intro h1 {
+  font-size: clamp(38px, 6.5vw, 68px);
+  letter-spacing: -3px;
+  line-height: 0.95;
+  margin: 10px 0 8px;
+}
+
+.waitlist-intro h1 span {
+  color: var(--red);
+}
+
+.waitlist-subtitle {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 14px;
+  max-width: 56ch;
+}
+
+.waitlist-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.15fr;
+  gap: 20px;
+  align-items: start;
+}
+
+.waitlist-form-panel {
+  padding: 26px;
+}
+
+.waitlist-form-panel h2 {
+  margin: 10px 0 18px;
+  font-size: 24px;
+  letter-spacing: -0.5px;
+}
+
+.wl-form-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.wl-swap-btn {
+  min-height: 44px;
+  font-size: 11px;
+  padding: 0 14px;
+}
+
+.waitlist-right-col {
+  display: grid;
+  gap: 18px;
+}
+
+.next-up-panel {
+  padding: 24px;
+}
+
+.next-matchup {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 14px 0 10px;
+  padding: 14px 16px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  flex-wrap: wrap;
+}
+
+.next-matchup strong {
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.next-vs {
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  font-style: italic;
+  color: var(--red);
+  padding: 4px 10px;
+  border: 1px solid rgba(220, 20, 60, 0.45);
+  border-radius: 999px;
+  background: rgba(220, 20, 60, 0.14);
+}
+
+.next-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-secondary);
+  margin: 0 0 16px;
+}
+
+.next-launch-btn {
+  width: 100%;
+  min-height: 54px;
+  font-size: 13px;
+}
+
+.next-empty h3 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  margin: 10px 0 6px;
+}
+
+.next-empty p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 13px;
+}
+
+.queue-panel {
+  padding: 24px;
+}
+
+.queue-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.queue-head h2 {
+  margin: 6px 0 0;
+  font-size: 20px;
+}
+
+.queue-head-tools {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.queue-count-pill {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: var(--text-secondary);
+  border: 1px solid var(--border-color);
+  background: var(--bg-input);
+  padding: 6px 10px;
+  border-radius: 999px;
+}
+
+.queue-list {
+  display: grid;
+  gap: 10px;
+}
+
+.queue-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 14px;
+  background: var(--bg-input);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+}
+
+.queue-card.is-next {
+  border-color: var(--red);
+  background: rgba(220, 20, 60, 0.08);
+}
+
+.queue-pos {
+  width: 34px;
+  height: 34px;
+  border-radius: 4px;
+  background: var(--bg-surface-elevated);
+  border: 1px solid var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 12px;
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.queue-card.is-next .queue-pos {
+  background: var(--red);
+  border-color: var(--red);
+  color: #ffffff;
+}
+
+.queue-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.queue-drivers {
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.queue-meta {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 2px;
+}
+
+.queue-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.queue-btn {
+  min-height: 36px !important;
+  padding: 0 11px !important;
+  font-size: 10px !important;
+}
+
+.queue-remove:hover {
+  border-color: var(--red);
+  color: #ff6b85;
+}
+
+.empty-cell {
+  text-align: center;
+  color: var(--text-muted);
+  padding: 24px 12px;
+  font-size: 13px;
+  margin: 0;
+}
+
+@media (max-width: 860px) {
+  .waitlist-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .waitlist-shell {
+    width: calc(100% - 24px);
+    padding: 22px 0 48px;
+  }
+  .waitlist-form-panel,
+  .next-up-panel,
+  .queue-panel {
+    padding: 18px 14px;
+  }
+  .queue-card {
+    flex-wrap: wrap;
+  }
+  .queue-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+}

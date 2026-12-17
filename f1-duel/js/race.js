@@ -197,6 +197,16 @@
       createSplitSummary(active.player1, p1Total, p1Best, p1Total <= p2Total),
       createSplitSummary(active.player2, p2Total, p2Best, p2Total < p1Total)
     );
+    const nextWaitlistBtn = $("save-next-waitlist-btn");
+    if (nextWaitlistBtn && window.F1Waitlist) {
+      const nextQueued = window.F1Waitlist.peekNext();
+      if (nextQueued) {
+        nextWaitlistBtn.hidden = false;
+        nextWaitlistBtn.innerHTML = `SAVE &amp; LAUNCH NEXT: ${nextQueued.player1} vs ${nextQueued.player2} <span>→</span>`;
+      } else {
+        nextWaitlistBtn.hidden = true;
+      }
+    }
     updateButtonStates();
   }
 
@@ -230,9 +240,9 @@
     $("declare-results").focus();
   });
 
-  $("declare-results").addEventListener("click", async () => {
+  async function saveFinishedRace(afterSaveAction, triggerBtn) {
     if (!finished) return;
-    const button = $("declare-results");
+    const buttons = [$("declare-results"), $("save-waitlist-btn"), $("save-next-waitlist-btn"), $("winner-waitlist")].filter(Boolean);
     const first = p1Total <= p2Total ? active.player1 : active.player2;
     const second = p1Total <= p2Total ? active.player2 : active.player1;
     const race = {
@@ -251,8 +261,8 @@
       date: new Date().toISOString()
     };
     $("result-error").textContent = "";
-    button.disabled = true;
-    button.textContent = "SAVING…";
+    buttons.forEach(b => { b.disabled = true; });
+    if (triggerBtn) triggerBtn.textContent = "SAVING…";
     if (window.F1Loader) {
       window.F1Loader.show("SAVING TELEMETRY", "SYNCING LOCAL & GLOBAL LEADERBOARD…");
     }
@@ -262,14 +272,41 @@
         await window.F1GlobalLeaderboard.submitRace(race).catch(() => {});
       }
       sessionStorage.removeItem("f1-duel-active");
-      window.location.href = "index3.html";
+      afterSaveAction();
     } catch (err) {
       if (window.F1Loader) window.F1Loader.hide();
       $("result-error").textContent = `Could not save race: ${err.message}`;
-      button.disabled = false;
-      button.innerHTML = "FINISH RACE &amp; SAVE <span>→</span>";
+      buttons.forEach(b => { b.disabled = false; });
+      $("declare-results").innerHTML = "FINISH RACE &amp; SAVE <span>→</span>";
+      if ($("save-waitlist-btn")) $("save-waitlist-btn").innerHTML = "SAVE &amp; OPEN WAITLIST <span>↗</span>";
+      if ($("winner-waitlist")) $("winner-waitlist").innerHTML = "SAVE &amp; GO TO WAITLIST <span>↗</span>";
     }
+  }
+
+  $("declare-results").addEventListener("click", () => {
+    saveFinishedRace(() => { window.location.href = "index3.html"; }, $("declare-results"));
   });
+
+  if ($("save-waitlist-btn")) {
+    $("save-waitlist-btn").addEventListener("click", () => {
+      saveFinishedRace(() => { window.location.href = "waitlist.html"; }, $("save-waitlist-btn"));
+    });
+  }
+
+  if ($("winner-waitlist")) {
+    $("winner-waitlist").addEventListener("click", () => {
+      saveFinishedRace(() => { window.location.href = "waitlist.html"; }, $("winner-waitlist"));
+    });
+  }
+
+  if ($("save-next-waitlist-btn")) {
+    $("save-next-waitlist-btn").addEventListener("click", () => {
+      saveFinishedRace(() => {
+        if (window.F1Waitlist && window.F1Waitlist.launchEntry()) return;
+        window.location.href = "waitlist.html";
+      }, $("save-next-waitlist-btn"));
+    });
+  }
 
   document.addEventListener("keydown", e => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;

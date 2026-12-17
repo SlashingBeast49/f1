@@ -45,20 +45,8 @@
     lapInput.addEventListener("input", syncLapPresets);
   }
 
-  form.addEventListener("submit", event => {
-    event.preventDefault();
+  function beginLightsSequence(p1, p2, totalLaps) {
     if (running) return;
-    const p1 = document.getElementById("player1").value.trim();
-    const p2 = document.getElementById("player2").value.trim();
-    const rawLaps = document.getElementById("lap-count").value.trim();
-    const totalLaps = Number(rawLaps);
-    if (!p1 || !p2) { error.textContent = "Enter both driver names to join the grid."; return; }
-    if (p1.toLocaleLowerCase() === p2.toLocaleLowerCase()) { error.textContent = "Drivers must have different names."; return; }
-    if (!rawLaps || !Number.isInteger(totalLaps) || totalLaps < 1 || totalLaps > 999) {
-      error.textContent = "Enter a valid number of laps (1–999).";
-      return;
-    }
-    error.textContent = "";
     running = true;
     sessionStorage.setItem("f1-duel-active", JSON.stringify({
       player1: p1,
@@ -74,7 +62,9 @@
 
     if (startAudio) {
       startAudio.currentTime = 0;
-      if (!window.F1Sound || !window.F1Sound.isMuted()) {
+      if (window.F1Sound) {
+        window.F1Sound.playWithUnlock(startAudio, { canResume: () => running && !startAudio.ended });
+      } else {
         startAudio.play().catch(() => {});
       }
     }
@@ -120,5 +110,52 @@
     }
 
     requestAnimationFrame(step);
+  }
+
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    if (running) return;
+    const p1 = document.getElementById("player1").value.trim();
+    const p2 = document.getElementById("player2").value.trim();
+    const rawLaps = document.getElementById("lap-count").value.trim();
+    const totalLaps = Number(rawLaps);
+    if (!p1 || !p2) { error.textContent = "Enter both driver names to join the grid."; return; }
+    if (p1.toLocaleLowerCase() === p2.toLocaleLowerCase()) { error.textContent = "Drivers must have different names."; return; }
+    if (!rawLaps || !Number.isInteger(totalLaps) || totalLaps < 1 || totalLaps > 999) {
+      error.textContent = "Enter a valid number of laps (1–999).";
+      return;
+    }
+    error.textContent = "";
+    beginLightsSequence(p1, p2, totalLaps);
   });
+
+  // Update Waitlist button badge & support ?autostart=1 from waitlist.html
+  const waitlistLink = document.getElementById("setup-waitlist-link");
+  if (waitlistLink && window.F1Waitlist) {
+    const queue = window.F1Waitlist.readQueue();
+    if (queue.length) {
+      waitlistLink.textContent = `GRID WAITLIST (${queue.length} QUEUED) ↗`;
+    }
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  if (params.has("autostart")) {
+    let queued = null;
+    try {
+      const key = window.F1Waitlist ? window.F1Waitlist.QUEUED_MATCH_KEY : "f1-duel-queued-match";
+      queued = JSON.parse(sessionStorage.getItem(key) || "null");
+      sessionStorage.removeItem(key);
+    } catch (_) {}
+
+    if (queued && queued.player1 && queued.player2) {
+      const laps = Math.max(1, Math.min(999, Number(queued.totalLaps) || 2));
+      document.getElementById("player1").value = queued.player1;
+      document.getElementById("player2").value = queued.player2;
+      if (lapInput) {
+        lapInput.value = String(laps);
+        syncLapPresets();
+      }
+      beginLightsSequence(String(queued.player1).trim(), String(queued.player2).trim(), laps);
+    }
+  }
 })();

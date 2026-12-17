@@ -5,7 +5,7 @@
   <meta name="theme-color" content="#080808"><title>F1 DUEL — Live Race</title>
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/race.css"><link rel="stylesheet" href="../css/mobile.css"><link rel="stylesheet" href="../css/loader.css">
-  <script src="js/theme.js" defer></script><script src="js/sound.js" defer></script><script src="js/database.js" defer></script><script src="js/global-config.js" defer></script><script src="js/global-leaderboard.js" defer></script><script src="js/race.js" defer></script><script src="../js/mobile.js" defer></script><script src="../js/loader.js" defer></script>
+  <script src="js/theme.js" defer></script><script src="js/sound.js" defer></script><script src="js/database.js" defer></script><script src="js/global-config.js" defer></script><script src="js/global-leaderboard.js" defer></script><script src="js/waitlist.js" defer></script><script src="js/race.js" defer></script><script src="../js/mobile.js" defer></script><script src="../js/loader.js" defer></script>
 </head>
 <body class="race-page">
   <header class="site-header">
@@ -22,10 +22,14 @@
       <p class="winner-kicker" id="winner-kicker">RACE WINNER</p>
       <h2 id="winner-title">—</h2>
       <p class="winner-detail" id="winner-detail">Takes the victory.</p>
-      <button class="btn btn-primary winner-continue" id="winner-continue" type="button">VIEW RACE RESULTS <span>→</span></button>
+      <div class="winner-actions">
+        <button class="btn btn-primary winner-continue" id="winner-continue" type="button">VIEW RACE RESULTS <span>→</span></button>
+        <button class="btn btn-secondary winner-continue" id="winner-waitlist" type="button">SAVE &amp; GO TO WAITLIST <span>↗</span></button>
+      </div>
     </section>
   </div>
-\n  <main class="race-shell">
+
+  <main class="race-shell">
     <section class="driver-strip panel">
       <div class="driver">
         <span class="driver-tag">P1</span>
@@ -87,7 +91,11 @@
         </div>
         <div class="finish-splits" id="finish-splits"></div>
         <p class="form-error" id="result-error" role="alert"></p>
-        <button class="btn btn-primary finish-race-btn" id="declare-results" type="button">FINISH RACE &amp; SAVE <span>→</span></button>
+        <div class="finish-actions">
+          <button class="btn btn-primary finish-race-btn" id="declare-results" type="button">FINISH RACE &amp; SAVE <span>→</span></button>
+          <button class="btn btn-secondary finish-race-btn" id="save-waitlist-btn" type="button">SAVE &amp; OPEN WAITLIST <span>↗</span></button>
+          <button class="btn btn-secondary finish-race-btn" id="save-next-waitlist-btn" type="button" hidden>SAVE &amp; START NEXT WAITLIST DUEL <span>→</span></button>
+        </div>
       </section>
     </section>
 

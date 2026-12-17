@@ -12,6 +12,7 @@
   const ROUTES = [
     { href: "index.html", label: "Hub", desc: "Suite home & all 6 modules" },
     { href: "f1-duel/index.html", label: "F1 Duel", desc: "2-player stopwatch battle" },
+    { href: "f1-duel/waitlist.html", label: "Duel Waitlist", desc: "Queue next grid matchups" },
     { href: "f1-duel/index3.html", label: "Championship", desc: "Standings & race archive" },
     { href: "poster/index.html?premade", label: "Poster Studio (Premade)", desc: "Official team & driver prints" },
     { href: "poster/index.html?custom", label: "Poster Studio (Custom)", desc: "Upload your own car & portrait" },
