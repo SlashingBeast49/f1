@@ -16,6 +16,7 @@
     return;
   }
 
+  const isTimeLap = active.mode === "timelap";
   const totalLaps = Math.max(1, Number(active.totalLaps) || 2);
   let p1Laps = Array.isArray(active.p1Laps) ? active.p1Laps : [];
   let p2Laps = Array.isArray(active.p2Laps) ? active.p2Laps : [];
@@ -42,23 +43,50 @@
     });
   }
 
+  $("driver-one").textContent = active.player1;
+  $("p1-progress-name").textContent = active.player1;
+
+  if (isTimeLap) {
+    document.title = "F1 DUEL — Time Lap";
+    $("race-shell").classList.add("is-timelap");
+    $("race-status").textContent = "TIME LAP LIVE";
+    $("p1-tag").textContent = "TL";
+    $("p1-sub").textContent = "SINGLE CAR · KEY [F] / [SPACE]";
+    $("driver-versus").hidden = true;
+    $("driver-two-box").hidden = true;
+    $("solo-best-box").hidden = false;
+    $("telemetry-label").innerHTML = 'TIME LAP SESSION <span class="live-dot"></span>';
+    $("timer-caption").textContent = "CURRENT LAP TIME";
+    $("solo-live-metrics").hidden = false;
+    $("p2-progress-box").hidden = true;
+    $("timing-state").textContent = "TIME LAP ACTIVE";
+    $("session-laps").textContent = `${totalLaps}-LAP TIME LAP`;
+    $("record-p2").hidden = true;
+    $("record-p2").disabled = true;
+    const p1Hint = $("record-p1").querySelector(".button-hint");
+    if (p1Hint) {
+      p1Hint.dataset.desktopHint = "F / SPACE";
+      p1Hint.textContent = "F / SPACE";
+    }
+    $("table-note").textContent = "KEYS: [F] OR [SPACE] TO RECORD LAP";
+    $("race-footnote").textContent = "Press F or Space at each lap. Timed locally on this device.";
+    $("lap-table-head").innerHTML = "<th>LAP</th><th>LAP TIME</th><th>VS BEST</th><th>SESSION TOTAL</th>";
+  } else {
+    $("driver-two").textContent = active.player2;
+    $("p2-progress-name").textContent = active.player2;
+    $("record-p2-label").textContent = active.player2;
+    $("session-laps").textContent = `${totalLaps}-LAP SESSION`;
+    $("th-p1-split").textContent = `${active.player1} LAP`;
+    $("th-p1-total").textContent = `${active.player1} TOTAL`;
+    $("th-p2-split").textContent = `${active.player2} LAP`;
+    $("th-p2-total").textContent = `${active.player2} TOTAL`;
+  }
+
   if (window.matchMedia && window.matchMedia("(pointer: coarse)").matches) {
     document.querySelectorAll(".button-hint[data-mobile-hint]").forEach((el) => {
       el.textContent = el.dataset.mobileHint;
     });
   }
-
-  $("driver-one").textContent = active.player1;
-  $("driver-two").textContent = active.player2;
-  $("p1-progress-name").textContent = active.player1;
-  $("p2-progress-name").textContent = active.player2;
-  $("record-p1-label").textContent = active.player1;
-  $("record-p2-label").textContent = active.player2;
-  $("session-laps").textContent = `${totalLaps}-LAP SESSION`;
-  $("th-p1-split").textContent = `${active.player1} LAP`;
-  $("th-p1-total").textContent = `${active.player1} TOTAL`;
-  $("th-p2-split").textContent = `${active.player2} LAP`;
-  $("th-p2-total").textContent = `${active.player2} TOTAL`;
 
   const elapsedNow = () => Math.max(0, performance.timeOrigin + performance.now() - active.startEpochMs);
 
@@ -74,6 +102,10 @@
     const p1Done = p1Laps.length >= totalLaps;
     const p2Done = p2Laps.length >= totalLaps;
     $("record-p1").disabled = finished || p1Done;
+    if (isTimeLap) {
+      $("record-p1-label").textContent = p1Done ? `${active.player1} · FINISHED` : `${active.player1} · RECORD LAP`;
+      return;
+    }
     $("record-p2").disabled = finished || p2Done;
     $("record-p1-label").textContent = p1Done ? `${active.player1} · FINISHED` : active.player1;
     $("record-p2-label").textContent = p2Done ? `${active.player2} · FINISHED` : active.player2;
@@ -82,10 +114,63 @@
   function renderLaps() {
     const p1Done = p1Laps.length >= totalLaps;
     const p2Done = p2Laps.length >= totalLaps;
-    $("lap-count").textContent = `P1 ${p1Laps.length}/${totalLaps} · P2 ${p2Laps.length}/${totalLaps}`;
+
     $("p1-progress-count").textContent = p1Done ? `${p1Laps.length} / ${totalLaps} · FINISHED` : `${p1Laps.length} / ${totalLaps}`;
-    $("p2-progress-count").textContent = p2Done ? `${p2Laps.length} / ${totalLaps} · FINISHED` : `${p2Laps.length} / ${totalLaps}`;
     $("p1-progress-fill").style.width = `${Math.min(100, (p1Laps.length / totalLaps) * 100)}%`;
+
+    if (isTimeLap) {
+      $("lap-count").textContent = `LAP ${p1Laps.length}/${totalLaps}`;
+      const bestSplit = p1Laps.length ? Math.min(...p1Laps.map(l => l.split)) : null;
+      const lastSplit = p1Laps.length ? p1Laps[p1Laps.length - 1].split : null;
+      $("solo-best-time").textContent = bestSplit == null ? "—" : format(bestSplit);
+      $("solo-last-lap").textContent = lastSplit == null ? "—" : format(lastSplit);
+
+      updateButtonStates();
+
+      const tbody = $("lap-table");
+      tbody.innerHTML = "";
+      if (!p1Laps.length) {
+        tbody.innerHTML = '<tr class="empty-row"><td colspan="4">Waiting for the first lap… Press F or Space to record a lap.</td></tr>';
+        return;
+      }
+
+      p1Laps.forEach((lap, i) => {
+        const row = document.createElement("tr");
+        row.className = "lap-recorded";
+        const isBest = lap.split === bestSplit;
+
+        const numberCell = document.createElement("td");
+        const numberBadge = document.createElement("span");
+        numberBadge.className = "lap-num";
+        numberBadge.textContent = String(i + 1);
+        numberCell.appendChild(numberBadge);
+
+        const splitCell = document.createElement("td");
+        splitCell.className = "mono";
+        splitCell.textContent = format(lap.split);
+        if (isBest) {
+          const badge = document.createElement("span");
+          badge.className = "best-lap-badge";
+          badge.textContent = "BEST";
+          splitCell.appendChild(badge);
+        }
+
+        const deltaCell = document.createElement("td");
+        deltaCell.className = isBest ? "mono delta-best" : "mono delta-slower";
+        deltaCell.textContent = isBest ? "FASTEST" : `+${format(lap.split - bestSplit)}`;
+
+        const totalCell = document.createElement("td");
+        totalCell.className = "mono";
+        totalCell.textContent = format(lap.total);
+
+        row.append(numberCell, splitCell, deltaCell, totalCell);
+        tbody.appendChild(row);
+      });
+      return;
+    }
+
+    $("lap-count").textContent = `P1 ${p1Laps.length}/${totalLaps} · P2 ${p2Laps.length}/${totalLaps}`;
+    $("p2-progress-count").textContent = p2Done ? `${p2Laps.length} / ${totalLaps} · FINISHED` : `${p2Laps.length} / ${totalLaps}`;
     $("p2-progress-fill").style.width = `${Math.min(100, (p2Laps.length / totalLaps) * 100)}%`;
 
     updateButtonStates();
@@ -128,20 +213,27 @@
 
   function tick() {
     if (finished) return;
-    timer.textContent = format(elapsedNow());
+    const nowElapsed = elapsedNow();
+    if (isTimeLap) {
+      const prevTotal = p1Laps.length ? p1Laps[p1Laps.length - 1].total : 0;
+      timer.textContent = format(Math.max(0, nowElapsed - prevTotal));
+      $("solo-session-clock").textContent = format(nowElapsed);
+    } else {
+      timer.textContent = format(nowElapsed);
+    }
     frame = requestAnimationFrame(tick);
   }
 
-  function createSplitSummary(label, totalMs, bestMs, isLeader) {
+  function createSummaryCard(kickerText, mainText, subText, isHighlighted) {
     const item = document.createElement("div");
-    item.className = isLeader ? "split-item is-leader" : "split-item";
+    item.className = isHighlighted ? "split-item is-leader" : "split-item";
     const small = document.createElement("small");
-    small.textContent = isLeader ? `${label} · P1 FINISH` : label;
+    small.textContent = kickerText;
     const strong = document.createElement("strong");
-    strong.textContent = format(totalMs);
+    strong.textContent = mainText;
     const meta = document.createElement("span");
     meta.className = "split-best";
-    meta.textContent = `BEST LAP ${format(bestMs)}`;
+    meta.textContent = subText;
     item.append(small, strong, meta);
     return item;
   }
@@ -154,11 +246,12 @@
       bgAudio.currentTime = 0;
     }
     p1Total = p1Laps[p1Laps.length - 1].total;
-    p2Total = p2Laps[p2Laps.length - 1].total;
-    finalElapsed = Math.max(p1Total, p2Total);
-    timer.textContent = format(finalElapsed);
+    p2Total = isTimeLap ? 0 : p2Laps[p2Laps.length - 1].total;
+    finalElapsed = isTimeLap ? p1Total : Math.max(p1Total, p2Total);
 
-    $("race-status").textContent = "RACE FINISHED";
+    const p1Best = Math.min(...p1Laps.map(l => l.split));
+    const p1Avg = p1Total / p1Laps.length;
+
     $("timing-state").textContent = "TIMING STOPPED";
     $("telemetry-controls").hidden = true;
     const quickActions = $("race-quick-actions");
@@ -166,43 +259,71 @@
     $("finish-panel").hidden = false;
     $("finish-total").textContent = format(finalElapsed);
 
-    // Announce the overall winner as soon as both drivers complete the race.
     const winnerPopup = $("winner-popup");
     const winnerTitle = $("winner-title");
     const winnerKicker = $("winner-kicker");
     const winnerDetail = $("winner-detail");
-    if (p1Total === p2Total) {
-      winnerKicker.textContent = "PHOTO FINISH";
-      winnerTitle.textContent = "IT'S A TIE!";
-      winnerDetail.textContent = `${active.player1} and ${active.player2} finish on the same total time · ${format(p1Total)}`;
+    const splits = $("finish-splits");
+    splits.innerHTML = "";
+
+    if (isTimeLap) {
+      timer.textContent = format(p1Best);
+      $("timer-caption").textContent = totalLaps === 1 ? "LAP TIME" : "BEST LAP TIME";
+      $("solo-session-clock").textContent = format(finalElapsed);
+      $("race-status").textContent = "TIME LAP FINISHED";
+      $("finish-heading").textContent = "TIME LAP COMPLETE";
+      $("finish-total-label").textContent = "SESSION CLOCK";
+      $("winner-eyebrow").textContent = "CHEQUERED FLAG · TIME LAP COMPLETE";
+      $("winner-trophy").textContent = "⏱️";
+      winnerKicker.textContent = totalLaps === 1 ? "LAP TIME RECORDED" : "BEST LAP TIME";
+      winnerTitle.textContent = active.player1;
+      winnerDetail.textContent = totalLaps === 1
+        ? `Completed 1 lap in ${format(p1Total)}`
+        : `Best lap ${format(p1Best)} · Avg ${format(p1Avg)} · Total ${format(p1Total)}`;
+
+      splits.append(
+        createSummaryCard(`${active.player1} · BEST LAP`, format(p1Best), `AVG LAP ${format(p1Avg)}`, true),
+        createSummaryCard(`SESSION TOTAL · ${totalLaps} ${totalLaps === 1 ? "LAP" : "LAPS"}`, format(p1Total), `LAST LAP ${format(p1Laps[p1Laps.length - 1].split)}`, false)
+      );
     } else {
-      const winner = p1Total < p2Total ? active.player1 : active.player2;
-      const winningTime = Math.min(p1Total, p2Total);
-      const margin = Math.abs(p1Total - p2Total);
-      winnerKicker.textContent = "RACE WINNER";
-      winnerTitle.textContent = winner;
-      winnerDetail.textContent = `Takes the victory by ${format(margin)} · Winning time ${format(winningTime)}`;
+      timer.textContent = format(finalElapsed);
+      $("race-status").textContent = "RACE FINISHED";
+
+      if (p1Total === p2Total) {
+        winnerKicker.textContent = "PHOTO FINISH";
+        winnerTitle.textContent = "IT'S A TIE!";
+        winnerDetail.textContent = `${active.player1} and ${active.player2} finish on the same total time · ${format(p1Total)}`;
+      } else {
+        const winner = p1Total < p2Total ? active.player1 : active.player2;
+        const winningTime = Math.min(p1Total, p2Total);
+        const margin = Math.abs(p1Total - p2Total);
+        winnerKicker.textContent = "RACE WINNER";
+        winnerTitle.textContent = winner;
+        winnerDetail.textContent = `Takes the victory by ${format(margin)} · Winning time ${format(winningTime)}`;
+      }
+
+      const p2Best = Math.min(...p2Laps.map(l => l.split));
+      splits.append(
+        createSummaryCard(p1Total <= p2Total ? `${active.player1} · P1 FINISH` : active.player1, format(p1Total), `BEST LAP ${format(p1Best)}`, p1Total <= p2Total),
+        createSummaryCard(p2Total < p1Total ? `${active.player2} · P1 FINISH` : active.player2, format(p2Total), `BEST LAP ${format(p2Best)}`, p2Total < p1Total)
+      );
     }
+
     winnerPopup.hidden = false;
     if (victoryAudio && window.F1Sound && !window.F1Sound.isMuted()) {
       victoryAudio.currentTime = 0;
       window.F1Sound.playWithUnlock(victoryAudio, { canResume: () => finished });
     }
 
-    const p1Best = Math.min(...p1Laps.map(l => l.split));
-    const p2Best = Math.min(...p2Laps.map(l => l.split));
-    const splits = $("finish-splits");
-    splits.innerHTML = "";
-    splits.append(
-      createSplitSummary(active.player1, p1Total, p1Best, p1Total <= p2Total),
-      createSplitSummary(active.player2, p2Total, p2Best, p2Total < p1Total)
-    );
     const nextWaitlistBtn = $("save-next-waitlist-btn");
     if (nextWaitlistBtn && window.F1Waitlist) {
       const nextQueued = window.F1Waitlist.peekNext();
       if (nextQueued) {
         nextWaitlistBtn.hidden = false;
-        nextWaitlistBtn.innerHTML = `SAVE &amp; LAUNCH NEXT: ${nextQueued.player1} vs ${nextQueued.player2} <span>→</span>`;
+        const nextLabel = nextQueued.mode === "timelap"
+          ? `${nextQueued.player1} (TIME LAP)`
+          : `${nextQueued.player1} vs ${nextQueued.player2}`;
+        nextWaitlistBtn.textContent = `SAVE & LAUNCH NEXT: ${nextLabel} →`;
       } else {
         nextWaitlistBtn.hidden = true;
       }
@@ -211,6 +332,7 @@
   }
 
   function recordPlayerLap(player) {
+    if (isTimeLap && player !== "p1") return;
     const now = performance.now();
     const isP1 = player === "p1";
     const laps = isP1 ? p1Laps : p2Laps;
@@ -230,7 +352,7 @@
     sessionStorage.setItem("f1-duel-active", JSON.stringify(active));
     renderLaps();
 
-    if (p1Laps.length >= totalLaps && p2Laps.length >= totalLaps) finish();
+    if (isTimeLap ? p1Laps.length >= totalLaps : (p1Laps.length >= totalLaps && p2Laps.length >= totalLaps)) finish();
   }
 
   $("record-p1").addEventListener("click", () => recordPlayerLap("p1"));
@@ -243,17 +365,18 @@
   async function saveFinishedRace(afterSaveAction, triggerBtn) {
     if (!finished) return;
     const buttons = [$("declare-results"), $("save-waitlist-btn"), $("save-next-waitlist-btn"), $("winner-waitlist")].filter(Boolean);
-    const first = p1Total <= p2Total ? active.player1 : active.player2;
-    const second = p1Total <= p2Total ? active.player2 : active.player1;
+    const first = isTimeLap ? "" : (p1Total <= p2Total ? active.player1 : active.player2);
+    const second = isTimeLap ? "" : (p1Total <= p2Total ? active.player2 : active.player1);
     const race = {
       id: `race-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+      mode: isTimeLap ? "timelap" : "duel",
       player1: active.player1,
-      player2: active.player2,
+      player2: isTimeLap ? "" : active.player2,
       lapCount: totalLaps,
       player1Laps: p1Laps.map(l => l.split),
-      player2Laps: p2Laps.map(l => l.split),
+      player2Laps: isTimeLap ? [] : p2Laps.map(l => l.split),
       player1Total: p1Total,
-      player2Total: p2Total,
+      player2Total: isTimeLap ? 0 : p2Total,
       totalTime: finalElapsed,
       firstPlace: first,
       secondPlace: second,
@@ -280,6 +403,16 @@
       $("declare-results").innerHTML = "FINISH RACE &amp; SAVE <span>→</span>";
       if ($("save-waitlist-btn")) $("save-waitlist-btn").innerHTML = "SAVE &amp; OPEN WAITLIST <span>↗</span>";
       if ($("winner-waitlist")) $("winner-waitlist").innerHTML = "SAVE &amp; GO TO WAITLIST <span>↗</span>";
+      const nextBtn = $("save-next-waitlist-btn");
+      if (nextBtn && !nextBtn.hidden && window.F1Waitlist) {
+        const nextQueued = window.F1Waitlist.peekNext();
+        if (nextQueued) {
+          const nextLabel = nextQueued.mode === "timelap"
+            ? `${nextQueued.player1} (TIME LAP)`
+            : `${nextQueued.player1} vs ${nextQueued.player2}`;
+          nextBtn.textContent = `SAVE & LAUNCH NEXT: ${nextLabel} →`;
+        }
+      }
     }
   }
 
@@ -314,17 +447,17 @@
     if (tag === "INPUT" || tag === "SELECT" || tag === "TEXTAREA") return;
 
     const key = e.key ? e.key.toLowerCase() : "";
-    if (e.code === "KeyF" || key === "f") {
+    if (e.code === "KeyF" || key === "f" || (isTimeLap && (e.code === "Space" || key === " "))) {
       e.preventDefault();
       recordPlayerLap("p1");
-    } else if (e.code === "KeyJ" || key === "j") {
+    } else if (!isTimeLap && (e.code === "KeyJ" || key === "j")) {
       e.preventDefault();
       recordPlayerLap("p2");
     }
   });
 
   renderLaps();
-  if (p1Laps.length >= totalLaps && p2Laps.length >= totalLaps) {
+  if (isTimeLap ? p1Laps.length >= totalLaps : (p1Laps.length >= totalLaps && p2Laps.length >= totalLaps)) {
     finish();
   } else {
     if (window.F1Sound && bgAudio) {

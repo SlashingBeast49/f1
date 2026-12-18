@@ -17,8 +17,8 @@
   <div class="winner-backdrop" id="winner-popup" role="dialog" aria-modal="true" aria-labelledby="winner-title" hidden>
     <section class="winner-modal panel">
       <div class="card-stripe"></div>
-      <p class="eyebrow">CHEQUERED FLAG · RACE COMPLETE</p>
-      <div class="winner-trophy" aria-hidden="true">🏆</div>
+      <p class="eyebrow" id="winner-eyebrow">CHEQUERED FLAG · RACE COMPLETE</p>
+      <div class="winner-trophy" id="winner-trophy" aria-hidden="true">🏆</div>
       <p class="winner-kicker" id="winner-kicker">RACE WINNER</p>
       <h2 id="winner-title">—</h2>
       <p class="winner-detail" id="winner-detail">Takes the victory.</p>
@@ -29,34 +29,42 @@
     </section>
   </div>
 
-  <main class="race-shell">
+  <main class="race-shell" id="race-shell">
     <section class="driver-strip panel">
       <div class="driver">
-        <span class="driver-tag">P1</span>
-        <div><small>DRIVER ONE · KEY [F]</small><strong id="driver-one">—</strong></div>
+        <span class="driver-tag" id="p1-tag">P1</span>
+        <div><small id="p1-sub">DRIVER ONE · KEY [F]</small><strong id="driver-one">—</strong></div>
       </div>
-      <div class="versus">VS</div>
-      <div class="driver driver-right">
+      <div class="versus" id="driver-versus">VS</div>
+      <div class="driver driver-right" id="driver-two-box">
         <span class="driver-tag driver-tag-p2">P2</span>
         <div><small>DRIVER TWO · KEY [J]</small><strong id="driver-two">—</strong></div>
+      </div>
+      <div class="solo-best-box" id="solo-best-box" hidden>
+        <small>BEST LAP</small>
+        <strong id="solo-best-time">—</strong>
       </div>
     </section>
 
     <section class="timer-panel panel">
       <div class="card-stripe"></div>
       <div class="telemetry-top">
-        <span class="telemetry-label">SESSION ELAPSED TIME <span class="live-dot"></span></span>
+        <span class="telemetry-label" id="telemetry-label">SESSION ELAPSED TIME <span class="live-dot"></span></span>
         <span class="lap-indicator" id="lap-count">P1 0/2 · P2 0/2</span>
       </div>
       <div class="timer" id="timer" role="timer" aria-live="off">00:00.000</div>
-      <div class="timer-caption">ELAPSED RACE TIME</div>
+      <div class="timer-caption" id="timer-caption">ELAPSED RACE TIME</div>
+      <div class="solo-live-metrics" id="solo-live-metrics" hidden>
+        <span>SESSION TOTAL <strong id="solo-session-clock">00:00.000</strong></span>
+        <span>LAST LAP <strong id="solo-last-lap">—</strong></span>
+      </div>
 
-      <div class="lap-progress-grid">
+      <div class="lap-progress-grid" id="lap-progress-grid">
         <div class="driver-progress">
           <div class="driver-progress-meta"><span id="p1-progress-name">P1</span><span id="p1-progress-count">0 / 2</span></div>
           <div class="lap-progress"><span id="p1-progress-fill"></span></div>
         </div>
-        <div class="driver-progress">
+        <div class="driver-progress" id="p2-progress-box">
           <div class="driver-progress-meta"><span id="p2-progress-name">P2</span><span id="p2-progress-count">0 / 2</span></div>
           <div class="lap-progress"><span class="p2-fill" id="p2-progress-fill"></span></div>
         </div>
@@ -85,9 +93,9 @@
           <span class="finish-flag">🏁</span>
           <div>
             <p class="eyebrow">CHEQUERED FLAG</p>
-            <h2>RACE FINISHED</h2>
+            <h2 id="finish-heading">RACE FINISHED</h2>
           </div>
-          <p class="finish-total">RACE CLOCK <strong id="finish-total">00:00.000</strong></p>
+          <p class="finish-total"><span id="finish-total-label">RACE CLOCK</span> <strong id="finish-total">00:00.000</strong></p>
         </div>
         <div class="finish-splits" id="finish-splits"></div>
         <p class="form-error" id="result-error" role="alert"></p>
@@ -103,12 +111,12 @@
       <div class="card-stripe"></div>
       <div class="section-heading">
         <div><div class="section-kicker">SECTOR DATA / 02</div><h2>Lap telemetry</h2></div>
-        <span class="table-note">KEYS: [F] FOR P1 · [J] FOR P2</span>
+        <span class="table-note" id="table-note">KEYS: [F] FOR P1 · [J] FOR P2</span>
       </div>
       <div class="table-wrap">
         <table class="data-table">
           <thead>
-            <tr>
+            <tr id="lap-table-head">
               <th>LAP</th>
               <th id="th-p1-split">P1 LAP</th>
               <th id="th-p1-total">P1 TOTAL</th>
@@ -121,7 +129,7 @@
       </div>
     </section>
 
-    <p class="race-footnote">Press F for Player 1 and J for Player 2 at each lap. Timed locally on this device.</p>
+    <p class="race-footnote" id="race-footnote">Press F for Player 1 and J for Player 2 at each lap. Timed locally on this device.</p>
   </main>
 </body>
 </html>

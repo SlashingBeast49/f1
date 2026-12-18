@@ -43,22 +43,24 @@ export default {
         return json({ error: "Invalid JSON" }, 400);
       }
 
+      const isTimeLap = body.mode === "timelap";
       const p1 = String(body.player1 || "").trim().slice(0, 24);
-      const p2 = String(body.player2 || "").trim().slice(0, 24);
-      if (!p1 || !p2 || p1.toLowerCase() === p2.toLowerCase()) {
+      const p2 = isTimeLap ? "" : String(body.player2 || "").trim().slice(0, 24);
+      if (isTimeLap ? !p1 : (!p1 || !p2 || p1.toLowerCase() === p2.toLowerCase())) {
         return json({ error: "Invalid driver names" }, 400);
       }
 
       const p1Laps = Array.isArray(body.player1Laps) ? body.player1Laps.map(Number).filter(n => Number.isFinite(n) && n > 0) : [];
-      const p2Laps = Array.isArray(body.player2Laps) ? body.player2Laps.map(Number).filter(n => Number.isFinite(n) && n > 0) : [];
-      if (!p1Laps.length || !p2Laps.length) {
+      const p2Laps = isTimeLap ? [] : (Array.isArray(body.player2Laps) ? body.player2Laps.map(Number).filter(n => Number.isFinite(n) && n > 0) : []);
+      if (!p1Laps.length || (!isTimeLap && !p2Laps.length)) {
         return json({ error: "Missing lap splits" }, 400);
       }
 
       const p1Total = Number(body.player1Total) || p1Laps.reduce((a, b) => a + b, 0);
-      const p2Total = Number(body.player2Total) || p2Laps.reduce((a, b) => a + b, 0);
+      const p2Total = isTimeLap ? 0 : (Number(body.player2Total) || p2Laps.reduce((a, b) => a + b, 0));
       const record = {
         id: String(body.id || `race-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`),
+        mode: isTimeLap ? "timelap" : "duel",
         player1: p1,
         player2: p2,
         lapCount: Number(body.lapCount) || Math.max(p1Laps.length, p2Laps.length),
@@ -66,9 +68,9 @@ export default {
         player2Laps: p2Laps,
         player1Total: p1Total,
         player2Total: p2Total,
-        totalTime: Number(body.totalTime) || Math.max(p1Total, p2Total),
-        firstPlace: p1Total <= p2Total ? p1 : p2,
-        secondPlace: p1Total <= p2Total ? p2 : p1,
+        totalTime: Number(body.totalTime) || (isTimeLap ? p1Total : Math.max(p1Total, p2Total)),
+        firstPlace: isTimeLap ? "" : (p1Total <= p2Total ? p1 : p2),
+        secondPlace: isTimeLap ? "" : (p1Total <= p2Total ? p2 : p1),
         timestamp: Number(body.timestamp) || Date.now(),
         date: body.date || new Date().toISOString()
       };

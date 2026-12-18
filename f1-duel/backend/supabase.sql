@@ -5,15 +5,15 @@
 create table if not exists public.f1_duel_races (
   id text primary key,
   player1 text not null check (char_length(trim(player1)) between 1 and 24),
-  player2 text not null check (char_length(trim(player2)) between 1 and 24),
+  player2 text not null default '' check (char_length(trim(player2)) <= 24),
   lap_count integer not null check (lap_count between 1 and 999),
   player1_laps double precision[] not null,
-  player2_laps double precision[] not null,
+  player2_laps double precision[] not null default '{}',
   player1_total double precision not null check (player1_total >= 0),
-  player2_total double precision not null check (player2_total >= 0),
+  player2_total double precision not null default 0 check (player2_total >= 0),
   total_time double precision not null check (total_time >= 0),
-  first_place text not null,
-  second_place text not null,
+  first_place text not null default '',
+  second_place text not null default '',
   timestamp bigint not null,
   date timestamptz not null default now()
 );
@@ -34,7 +34,9 @@ create policy "Public insert race records"
   for insert
   to anon
   with check (
-    lower(trim(player1)) <> lower(trim(player2))
-    and array_length(player1_laps, 1) >= 1
-    and array_length(player2_laps, 1) >= 1
+    array_length(player1_laps, 1) >= 1
+    and (
+      (char_length(trim(player2)) = 0 and coalesce(array_length(player2_laps, 1), 0) = 0)
+      or (lower(trim(player1)) <> lower(trim(player2)) and array_length(player2_laps, 1) >= 1)
+    )
   );

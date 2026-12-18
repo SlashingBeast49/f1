@@ -60,26 +60,40 @@
     return false;
   }
 
+  function isTimeLapRecord(r) {
+    return Boolean(r && (r.mode === "timelap" || (!String(r.player2 || "").trim() && Array.isArray(r.player1Laps) && r.player1Laps.length > 0)));
+  }
+
+  function isValidRaceRecord(r) {
+    if (!r || !r.player1) return false;
+    if (isTimeLapRecord(r)) {
+      return Array.isArray(r.player1Laps) && r.player1Laps.length > 0;
+    }
+    return Boolean(r.player2 && r.player1.toLowerCase() !== r.player2.toLowerCase());
+  }
+
   function normalizeRaceRecord(r) {
     const p1 = String(r.player1 || r.player_1 || "").trim();
     const p2 = String(r.player2 || r.player_2 || "").trim();
     const p1Laps = (Array.isArray(r.player1Laps) ? r.player1Laps : r.player1_laps || []).map(Number).filter(n => Number.isFinite(n) && n >= 0);
     const p2Laps = (Array.isArray(r.player2Laps) ? r.player2Laps : r.player2_laps || []).map(Number).filter(n => Number.isFinite(n) && n >= 0);
     const p1Total = Number(r.player1Total ?? r.player1_total) || p1Laps.reduce((a, b) => a + b, 0);
-    const p2Total = Number(r.player2Total ?? r.player2_total) || p2Laps.reduce((a, b) => a + b, 0);
+    const timeLap = r.mode === "timelap" || (!p2 && p1Laps.length > 0 && !p2Laps.length);
+    const p2Total = timeLap ? 0 : (Number(r.player2Total ?? r.player2_total) || p2Laps.reduce((a, b) => a + b, 0));
     const timestamp = Number(r.timestamp) || Date.parse(r.date || r.created_at) || Date.now();
     return {
       id: String(r.id || `race-${timestamp}`),
+      mode: timeLap ? "timelap" : "duel",
       player1: p1,
-      player2: p2,
+      player2: timeLap ? "" : p2,
       lapCount: Number(r.lapCount ?? r.lap_count) || Math.max(p1Laps.length, p2Laps.length, 1),
       player1Laps: p1Laps,
-      player2Laps: p2Laps,
+      player2Laps: timeLap ? [] : p2Laps,
       player1Total: p1Total,
       player2Total: p2Total,
-      totalTime: Number(r.totalTime ?? r.total_time) || Math.max(p1Total, p2Total),
-      firstPlace: String(r.firstPlace ?? r.first_place ?? (p1Total <= p2Total ? p1 : p2)),
-      secondPlace: String(r.secondPlace ?? r.second_place ?? (p1Total <= p2Total ? p2 : p1)),
+      totalTime: Number(r.totalTime ?? r.total_time) || (timeLap ? p1Total : Math.max(p1Total, p2Total)),
+      firstPlace: timeLap ? "" : String(r.firstPlace ?? r.first_place ?? (p1Total <= p2Total ? p1 : p2)),
+      secondPlace: timeLap ? "" : String(r.secondPlace ?? r.second_place ?? (p1Total <= p2Total ? p2 : p1)),
       timestamp,
       date: r.date || new Date(timestamp).toISOString(),
       source: "global"
@@ -107,7 +121,17 @@
     }
 
     races.forEach((race) => {
-      if (!race.player1 || !race.player2) return;
+      if (!race.player1) return;
+      if (isTimeLapRecord(race)) {
+        const d1 = ensureDriver(race.player1);
+        if (!d1) return;
+        d1.races += 1;
+        (race.player1Laps || []).forEach(ms => {
+          if (Number.isFinite(ms) && ms >= 0) d1.laps.push(ms);
+        });
+        return;
+      }
+      if (!race.player2) return;
       const d1 = ensureDriver(race.player1);
       const d2 = ensureDriver(race.player2);
       if (!d1 || !d2) return;
@@ -159,7 +183,7 @@
     const list = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.races) ? parsed.races : []);
     return list
       .map(normalizeRaceRecord)
-      .filter(r => r.player1 && r.player2 && r.player1.toLowerCase() !== r.player2.toLowerCase());
+      .filter(isValidRaceRecord);
   }
 
   async function writeTextdbRaces(key, races) {
@@ -181,7 +205,7 @@
     const byId = new Map();
     [...existing, ...incoming].forEach((r) => {
       const norm = normalizeRaceRecord(r);
-      if (norm.player1 && norm.player2 && norm.player1.toLowerCase() !== norm.player2.toLowerCase()) {
+      if (isValidRaceRecord(norm)) {
         byId.set(norm.id, norm);
       }
     });
@@ -225,7 +249,7 @@
 
       const races = rawList
         .map(normalizeRaceRecord)
-        .filter(r => r.player1 && r.player2 && r.player1.toLowerCase() !== r.player2.toLowerCase());
+        .filter(isValidRaceRecord);
       const standings = buildStandings(races);
       return { configured: true, provider: cfg.provider, ...standings, error: null };
     } catch (err) {

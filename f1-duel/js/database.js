@@ -38,12 +38,15 @@
       req.onerror = () => reject(req.error);
     });
   }
+  function isTimeLapRace(r) {
+    return Boolean(r && (r.mode === "timelap" || (!String(r.player2 || "").trim() && Array.isArray(r.player1Laps) && r.player1Laps.length > 0)));
+  }
   async function writeRace(race) {
     const db = await openDB();
     const tx = db.transaction(["races", "players"], "readwrite");
     tx.objectStore("races").put(race);
     const players = tx.objectStore("players");
-    [race.player1, race.player2].forEach(name => players.put({ name }));
+    [race.player1, race.player2].filter(Boolean).forEach(name => players.put({ name }));
     await transactionDone(tx);
     await rebuildPlayers();
   }
@@ -51,7 +54,10 @@
     const db = await openDB();
     const races = await readAll("races");
     const names = new Set();
-    races.forEach(r => { names.add(r.player1); names.add(r.player2); });
+    races.forEach(r => {
+      if (r.player1) names.add(r.player1);
+      if (r.player2) names.add(r.player2);
+    });
     const stats = [...names].map(name => {
       const appearances = races.filter(r => r.player1 === name || r.player2 === name);
       const laps = appearances.flatMap(r => {
@@ -60,7 +66,7 @@
       }).filter(x => Number.isFinite(x.ms) && x.ms >= 0);
       return {
         name,
-        wins: races.filter(r => r.firstPlace === name).length,
+        wins: races.filter(r => !isTimeLapRace(r) && r.firstPlace === name).length,
         races: appearances.length,
         bestLap: laps.length ? Math.min(...laps.map(x => x.ms)) : null,
         averageLap: laps.length ? laps.reduce((sum, x) => sum + x.ms, 0) / laps.length : null
@@ -90,15 +96,41 @@
   }
   function normalizeRace(r) {
     const p1 = String(r.player1 || "").trim(), p2 = String(r.player2 || "").trim();
-    if (!p1 || !p2 || p1.toLowerCase() === p2.toLowerCase()) throw new Error("Each race must have two distinct player names.");
     const p1Laps = (r.player1Laps || []).map(Number), p2Laps = (r.player2Laps || []).map(Number);
-    if (!p1Laps.length || !p2Laps.length || [...p1Laps, ...p2Laps].some(n => !Number.isFinite(n) || n < 0)) throw new Error("Each imported race must contain at least one valid lap time per player.");
-    if (![p1, p2].includes(r.firstPlace) || ![p1, p2].includes(r.secondPlace) || r.firstPlace === r.secondPlace) throw new Error("Race finishing positions are invalid.");
+    const timeLap = r.mode === "timelap" || (!p2 && p1Laps.length > 0 && !p2Laps.length);
     const timestamp = Number(r.timestamp) || Date.now();
     const p1Total = Number(r.player1Total) || p1Laps.reduce((a, b) => a + b, 0);
+
+    if (timeLap) {
+      if (!p1) throw new Error("Each time lap run must have a driver name.");
+      if (!p1Laps.length || p1Laps.some(n => !Number.isFinite(n) || n < 0)) {
+        throw new Error("Each imported time lap run must contain at least one valid lap time.");
+      }
+      return {
+        id: String(r.id || `${timestamp}-${Math.random().toString(36).slice(2)}`),
+        mode: "timelap",
+        player1: p1,
+        player2: "",
+        lapCount: Number(r.lapCount) || p1Laps.length,
+        player1Laps: p1Laps,
+        player2Laps: [],
+        player1Total: p1Total,
+        player2Total: 0,
+        totalTime: Number(r.totalTime) || p1Total,
+        firstPlace: "",
+        secondPlace: "",
+        timestamp,
+        date: r.date || new Date(timestamp).toISOString()
+      };
+    }
+
+    if (!p1 || !p2 || p1.toLowerCase() === p2.toLowerCase()) throw new Error("Each race must have two distinct player names.");
+    if (!p1Laps.length || !p2Laps.length || [...p1Laps, ...p2Laps].some(n => !Number.isFinite(n) || n < 0)) throw new Error("Each imported race must contain at least one valid lap time per player.");
+    if (![p1, p2].includes(r.firstPlace) || ![p1, p2].includes(r.secondPlace) || r.firstPlace === r.secondPlace) throw new Error("Race finishing positions are invalid.");
     const p2Total = Number(r.player2Total) || p2Laps.reduce((a, b) => a + b, 0);
     return {
       id: String(r.id || `${timestamp}-${Math.random().toString(36).slice(2)}`),
+      mode: "duel",
       player1: p1,
       player2: p2,
       lapCount: Number(r.lapCount) || Math.max(p1Laps.length, p2Laps.length),

@@ -101,6 +101,17 @@
   background: rgba(220, 20, 60, 0.14);
 }
 
+.next-timelap {
+  font-style: normal;
+  color: #21d66b;
+  border-color: rgba(33, 214, 107, 0.45);
+  background: rgba(33, 214, 107, 0.14);
+}
+
+#wl-p2-group[hidden] {
+  display: none;
+}
+
 .next-meta {
   font-family: var(--font-mono);
   font-size: 11px;

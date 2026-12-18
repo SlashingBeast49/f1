@@ -39,15 +39,27 @@
         <div class="card-stripe" style="margin:-26px -26px 20px;width:calc(100% + 52px)"></div>
         <div class="section-kicker">01 / ADD TO WAITLIST</div>
         <h2>Queue Next Drivers</h2>
+        <div class="mode-switch" role="tablist" aria-label="Queued session mode" style="margin-bottom:14px">
+          <button class="mode-btn is-active" type="button" role="tab" aria-selected="true" data-wl-mode="duel">
+            <span class="mode-title">2-CAR DUEL</span>
+            <small>HEAD-TO-HEAD</small>
+          </button>
+          <button class="mode-btn" type="button" role="tab" aria-selected="false" data-wl-mode="timelap">
+            <span class="mode-title">TIME LAP</span>
+            <small>SINGLE CAR</small>
+          </button>
+        </div>
         <form id="waitlist-form" class="setup-card" style="padding:0;border:0;background:transparent;box-shadow:none" novalidate>
-          <label class="field-label" for="wl-p1">PLAYER 1 <span>RED GARAGE · KEY [F]</span></label>
+          <label class="field-label" id="wl-p1-label" for="wl-p1">PLAYER 1 <span>RED GARAGE · KEY [F]</span></label>
           <input id="wl-p1" maxlength="24" autocomplete="off" placeholder="Enter driver 1 name" required>
 
-          <label class="field-label" for="wl-p2">PLAYER 2 <span>BLACK GARAGE · KEY [J]</span></label>
-          <input id="wl-p2" maxlength="24" autocomplete="off" placeholder="Enter driver 2 name" required>
+          <div id="wl-p2-group">
+            <label class="field-label" for="wl-p2">PLAYER 2 <span>BLACK GARAGE · KEY [J]</span></label>
+            <input id="wl-p2" maxlength="24" autocomplete="off" placeholder="Enter driver 2 name" required>
 
-          <div class="wl-form-actions">
-            <button class="btn btn-secondary wl-swap-btn" id="wl-swap-btn" type="button">⇄ SWAP P1 / P2</button>
+            <div class="wl-form-actions">
+              <button class="btn btn-secondary wl-swap-btn" id="wl-swap-btn" type="button">⇄ SWAP P1 / P2</button>
+            </div>
           </div>
 
           <label class="field-label" for="wl-laps">NUMBER OF LAPS <span>RACE DISTANCE</span></label>

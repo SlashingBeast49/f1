@@ -137,12 +137,21 @@
       return;
     }
     races.forEach(r => {
+      const isTimeLap = r.mode === "timelap" || !r.player2;
       const card = document.createElement("article");
-      card.className = "history-card";
+      card.className = isTimeLap ? "history-card history-card-timelap" : "history-card";
       const title = document.createElement("div");
       const heading = document.createElement("div");
       heading.className = "history-race-title";
-      heading.textContent = `${r.player1} vs ${r.player2}`;
+      if (isTimeLap) {
+        heading.textContent = r.player1;
+        const badge = document.createElement("span");
+        badge.className = "history-mode-badge";
+        badge.textContent = "TIME LAP";
+        heading.appendChild(badge);
+      } else {
+        heading.textContent = `${r.player1} vs ${r.player2}`;
+      }
       const date = document.createElement("div");
       date.className = "history-date";
       date.textContent = safeDate(r.timestamp || r.date);
@@ -151,21 +160,36 @@
       const winner = document.createElement("div");
       winner.className = "history-winner";
       const label = document.createElement("span");
-      label.textContent = "CLASSIFICATION";
       const result = document.createElement("div");
-      result.textContent = `🥇 ${r.firstPlace}  ·  🥈 ${r.secondPlace}`;
-      winner.append(label, result);
-
       const times = document.createElement("div");
       times.className = "history-times";
-      const p1 = document.createElement("span");
-      p1.textContent = `${r.player1}: ${(r.player1Laps || []).map(fmt).join(" / ")}`;
-      const p2 = document.createElement("span");
-      p2.textContent = `${r.player2}: ${(r.player2Laps || []).map(fmt).join(" / ")}`;
-      const total = document.createElement("span");
-      total.textContent = `DUEL CLOCK: ${fmt(r.totalTime)}`;
-      times.append(p1, p2, total);
 
+      if (isTimeLap) {
+        const laps = r.player1Laps || [];
+        const lapCount = r.lapCount || laps.length;
+        const bestLap = laps.length ? Math.min(...laps) : null;
+        label.textContent = `TIME LAP · ${lapCount} ${lapCount === 1 ? "LAP" : "LAPS"}`;
+        result.textContent = `⏱️ BEST LAP ${fmt(bestLap)}`;
+
+        const p1 = document.createElement("span");
+        p1.textContent = `LAPS: ${laps.map(fmt).join(" / ")}`;
+        const total = document.createElement("span");
+        total.textContent = `SESSION CLOCK: ${fmt(r.totalTime)}`;
+        times.append(p1, total);
+      } else {
+        label.textContent = "CLASSIFICATION";
+        result.textContent = `🥇 ${r.firstPlace}  ·  🥈 ${r.secondPlace}`;
+
+        const p1 = document.createElement("span");
+        p1.textContent = `${r.player1}: ${(r.player1Laps || []).map(fmt).join(" / ")}`;
+        const p2 = document.createElement("span");
+        p2.textContent = `${r.player2}: ${(r.player2Laps || []).map(fmt).join(" / ")}`;
+        const total = document.createElement("span");
+        total.textContent = `DUEL CLOCK: ${fmt(r.totalTime)}`;
+        times.append(p1, p2, total);
+      }
+
+      winner.append(label, result);
       card.append(title, winner, times);
       host.appendChild(card);
     });

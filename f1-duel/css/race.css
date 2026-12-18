@@ -104,3 +104,16 @@ table{width:100%;border-collapse:collapse;text-align:left}
 @keyframes winner-backdrop-in{from{opacity:0}to{opacity:1}}
 @keyframes winner-modal-in{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:600px){.winner-modal{padding:0 22px 24px}.winner-modal>.card-stripe{margin-left:-22px;width:calc(100% + 44px)}}
+
+/* Single-car Time Lap mode overrides */
+.solo-best-box{text-align:right}
+.solo-best-box small{display:block;color:var(--muted);font-family:var(--font-display);font-size:9px;letter-spacing:1.4px;font-weight:800;margin-bottom:2px}
+.solo-best-box strong{font-family:var(--font-mono);font-size:16px;color:#21d66b;font-variant-numeric:tabular-nums}
+.solo-live-metrics{display:flex;justify-content:center;gap:22px;flex-wrap:wrap;margin:10px auto 0;font-family:var(--font-display);font-size:10px;letter-spacing:1.4px;color:var(--muted);font-weight:700}
+.solo-live-metrics strong{font-family:var(--font-mono);color:var(--text);font-size:12px;margin-left:6px;font-variant-numeric:tabular-nums}
+.race-shell.is-timelap .lap-progress-grid{grid-template-columns:1fr}
+.race-shell.is-timelap .telemetry-controls{grid-template-columns:1fr;max-width:380px}
+.best-lap-badge{display:inline-block;margin-left:8px;padding:2px 6px;border-radius:3px;background:rgba(168,85,247,.2);border:1px solid rgba(168,85,247,.55);color:#d8b4fe;font-family:var(--font-display);font-size:9px;font-weight:800;letter-spacing:.08em;vertical-align:middle}
+.delta-best{color:#21d66b}
+.delta-slower{color:var(--muted)}
+.driver-strip [hidden],.solo-live-metrics[hidden],.driver-progress[hidden],.record-button[hidden]{display:none}
